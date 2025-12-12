@@ -284,6 +284,9 @@ export class CalendarPageComponent implements OnInit {
   async onModalSave(formData: WorkOrderFormData): Promise<void> {
     console.log('Saving work order:', formData);
     
+    const selectedEvent = this.selectedEvent();
+    const workOrderId = selectedEvent?.workOrderId;
+    
     // Determine resource ID - use form data or default based on active tab
     const resourceId = formData.mainResourceId || 
       (this.activeTab() === 'photo' ? 'unassigned-photo' : 'unassigned-video');
@@ -293,30 +296,46 @@ export class CalendarPageComponent implements OnInit {
     this.selectedEvent.set(null);
     this.modalFormData.set(undefined);
     
-    // Save to Supabase
-    const savedEvent = await this.supabaseService.createWorkOrder({
-      title: formData.title || 'Untitled Event',
-      description: formData.description,
-      status: formData.status || 'new',
-      startAt: formData.startAt.replace('T', ' '),
-      endAt: formData.endAt.replace('T', ' '),
-      mainResourceId: resourceId,
-      mainResourceType: this.activeTab(),
-      clientName: formData.clientName
-    });
-    
-    if (savedEvent) {
-      console.log('Event saved to database:', savedEvent);
+    if (workOrderId) {
+      // UPDATE existing work order
+      console.log('Updating existing work order:', workOrderId);
+      const updatedEvent = await this.supabaseService.updateWorkOrderFromForm(workOrderId, {
+        title: formData.title,
+        description: formData.description,
+        status: formData.status,
+        startAt: formData.startAt.replace('T', ' '),
+        endAt: formData.endAt.replace('T', ' '),
+        mainResourceId: resourceId
+      });
       
-      // Add saved event to local state
-      if (this.activeTab() === 'photo') {
-        this.photoEvents.update(events => [...events, savedEvent]);
+      if (updatedEvent) {
+        console.log('Event updated in database:', updatedEvent);
+        // Reload data to reflect changes
+        await this.loadData();
       } else {
-        this.videoEvents.update(events => [...events, savedEvent]);
+        console.error('Failed to update event in database');
       }
     } else {
-      console.error('Failed to save event to database');
-      // Optionally show error message to user
+      // CREATE new work order
+      console.log('Creating new work order');
+      const savedEvent = await this.supabaseService.createWorkOrder({
+        title: formData.title || 'Untitled Event',
+        description: formData.description,
+        status: formData.status || 'new',
+        startAt: formData.startAt.replace('T', ' '),
+        endAt: formData.endAt.replace('T', ' '),
+        mainResourceId: resourceId,
+        mainResourceType: this.activeTab(),
+        clientName: formData.clientName
+      });
+      
+      if (savedEvent) {
+        console.log('Event saved to database:', savedEvent);
+        // Reload data to get the new event with proper ID
+        await this.loadData();
+      } else {
+        console.error('Failed to save event to database');
+      }
     }
   }
   
@@ -334,9 +353,22 @@ export class CalendarPageComponent implements OnInit {
   
   async onModalDelete(workOrderId: number): Promise<void> {
     console.log('Deleting work order:', workOrderId);
-    // TODO: Implement delete from Supabase
+    
+    // Close modal immediately
     this.isModalOpen.set(false);
-    await this.loadData(); // Refresh data
+    this.selectedEvent.set(null);
+    this.modalFormData.set(undefined);
+    
+    // Delete from Supabase
+    const success = await this.supabaseService.deleteWorkOrder(workOrderId);
+    
+    if (success) {
+      console.log('Work order deleted successfully');
+      // Reload data to reflect deletion
+      await this.loadData();
+    } else {
+      console.error('Failed to delete work order');
+    }
   }
   
   private convertToDateTimeLocal(dateStr: string): string {

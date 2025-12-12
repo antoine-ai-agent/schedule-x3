@@ -118,16 +118,66 @@ export class SupabaseService {
     return this.workOrderToSchedulerEvent({ ...workOrder, work_order_translations: [{ title: formData.title }] });
   }
 
-  private reverseMapStatus(status: string): string {
-    const map: Record<string, string> = {
-      'new': 'draft',
-      'unconfirmed': 'pending',
-      'confirmed': 'confirmed',
-      'confirmed_without_resource': 'confirmed',
-      'completed': 'completed',
-      'cancelled': 'cancelled'
-    };
-    return map[status] || 'draft';
+  async updateWorkOrderFromForm(workOrderId: number, formData: {
+    title?: string;
+    description?: string;
+    status?: string;
+    startAt?: string;
+    endAt?: string;
+    mainResourceId?: string;
+  }): Promise<SchedulerEvent | null> {
+    const updateData: any = { updated_at: new Date().toISOString() };
+    
+    if (formData.status) updateData.status = this.reverseMapStatus(formData.status);
+    if (formData.startAt) updateData.start_at = formData.startAt.replace('T', 'T') + ':00';
+    if (formData.endAt) updateData.end_at = formData.endAt.replace('T', 'T') + ':00';
+    if (formData.mainResourceId) updateData.main_resource_id = formData.mainResourceId;
+
+    const { data, error } = await this.supabase
+      .from('work_orders')
+      .update(updateData)
+      .eq('id', workOrderId)
+      .select('*, work_order_translations(title, short_title)')
+      .single();
+
+    if (error) {
+      console.error('Error updating work order:', error);
+      return null;
+    }
+
+    if (formData.title) {
+      await this.supabase
+        .from('work_order_translations')
+        .update({
+          title: formData.title,
+          short_title: formData.title.substring(0, 50),
+          description: formData.description || ''
+        })
+        .eq('work_order_id', workOrderId);
+    }
+
+    console.log('Work order updated:', data);
+    return this.workOrderToSchedulerEvent({ ...data, work_order_translations: [{ title: formData.title || data.work_order_translations?.[0]?.title }] });
+  }
+
+  async deleteWorkOrder(workOrderId: number): Promise<boolean> {
+    await this.supabase
+      .from('work_order_translations')
+      .delete()
+      .eq('work_order_id', workOrderId);
+
+    const { error } = await this.supabase
+      .from('work_orders')
+      .delete()
+      .eq('id', workOrderId);
+
+    if (error) {
+      console.error('Error deleting work order:', error);
+      return false;
+    }
+
+    console.log('Work order deleted:', workOrderId);
+    return true;
   }
 
   async updateWorkOrder(event: SchedulerEvent): Promise<SchedulerEvent | null> {
@@ -155,6 +205,18 @@ export class SupabaseService {
     }
 
     return this.workOrderToSchedulerEvent(data);
+  }
+
+  private reverseMapStatus(status: string): string {
+    const map: Record<string, string> = {
+      'new': 'draft',
+      'unconfirmed': 'pending',
+      'confirmed': 'confirmed',
+      'confirmed_without_resource': 'confirmed',
+      'completed': 'completed',
+      'cancelled': 'cancelled'
+    };
+    return map[status] || 'draft';
   }
 
   private workOrderToSchedulerEvent(wo: any): SchedulerEvent {
