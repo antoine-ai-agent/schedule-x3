@@ -284,8 +284,8 @@ export class CalendarPageComponent implements OnInit {
   async onModalSave(formData: WorkOrderFormData): Promise<void> {
     console.log('Saving work order:', formData);
     
-    const selectedEvent = this.selectedEvent();
-    const workOrderId = selectedEvent?.workOrderId;
+    // Get workOrderId from formData (set when editing existing event)
+    const workOrderId = formData.id;
     
     // Determine resource ID - use form data or default based on active tab
     const resourceId = formData.mainResourceId || 
