@@ -1,7 +1,7 @@
 {
   "version": 2,
   "buildCommand": "ng build --configuration production",
-  "outputDirectory": "dist/schedul-x3/browser",
+  "outputDirectory": "dist/mermaid-calendar/browser",
   "framework": "angular",
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
