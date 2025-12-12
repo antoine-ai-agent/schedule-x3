@@ -124,6 +124,7 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
     const endAt = this.formatDateTime(new Date(now.getTime() + 2 * 60 * 60 * 1000));
     
     return {
+      id: undefined, // Will be set from initialData for existing events
       code: '',
       status: 'new',
       genre: '',
@@ -159,6 +160,8 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   }
 
   onSave(): void {
+    console.log('Modal onSave - formData:', this.formData);
+    console.log('Modal onSave - formData.id:', this.formData.id);
     this.save.emit(this.formData);
   }
 
