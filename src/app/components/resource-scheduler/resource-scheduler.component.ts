@@ -21,8 +21,14 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   
   @Output() eventDrop = new EventEmitter<{ event: SchedulerEvent; newResourceId: string; newStart: string; newEnd: string }>();
   @Output() eventClick = new EventEmitter<SchedulerEvent>();
+  @Output() eventDuplicate = new EventEmitter<SchedulerEvent>();
   @Output() dateChange = new EventEmitter<Date>();
   @Output() dayClick = new EventEmitter<Date>();
+  
+  // Tooltip state
+  tooltipEvent: SchedulerEvent | null = null;
+  tooltipPosition: { x: number; y: number } = { x: 0, y: 0 };
+  tooltipVisible = false;
 
   days: DayColumn[] = [];
   weekRange: WeekRange = { start: new Date(), end: new Date(), label: '' };
@@ -524,6 +530,100 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
 
   onEventClick(event: SchedulerEvent): void {
     this.eventClick.emit(event);
+    this.hideTooltip();
+  }
+  
+  // Tooltip methods
+  private tooltipTimeout: any = null;
+  
+  showTooltip(event: MouseEvent, schedulerEvent: SchedulerEvent): void {
+    // Clear any pending hide
+    if (this.tooltipTimeout) {
+      clearTimeout(this.tooltipTimeout);
+      this.tooltipTimeout = null;
+    }
+    
+    this.tooltipEvent = schedulerEvent;
+    this.tooltipVisible = true;
+    
+    // Find the event card element
+    let target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    
+    // Position tooltip to the RIGHT of the event, aligned with BOTTOM of card
+    const tooltipWidth = 300;
+    const tooltipHeight = 280; // Approximate tooltip height
+    let x = rect.right + 8; // 8px to the right of the event
+    let y = rect.bottom - 20; // Start near bottom of card (20px above bottom edge)
+    
+    // If tooltip would go off-screen to the right, show on left
+    if (x + tooltipWidth > window.innerWidth - 10) {
+      x = rect.left - tooltipWidth - 10;
+    }
+    
+    // Ensure tooltip doesn't go above viewport
+    if (y < 10) {
+      y = 10;
+    }
+    
+    // Ensure tooltip doesn't go below viewport
+    if (y + tooltipHeight > window.innerHeight - 10) {
+      y = window.innerHeight - tooltipHeight - 10;
+    }
+    
+    this.tooltipPosition = { x, y };
+  }
+  
+  hideTooltip(): void {
+    // Add small delay to allow moving to tooltip
+    this.tooltipTimeout = setTimeout(() => {
+      this.tooltipVisible = false;
+      this.tooltipEvent = null;
+    }, 100);
+  }
+  
+  keepTooltipOpen(): void {
+    if (this.tooltipTimeout) {
+      clearTimeout(this.tooltipTimeout);
+      this.tooltipTimeout = null;
+    }
+  }
+  
+  onDuplicateEvent(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.tooltipEvent) {
+      this.eventDuplicate.emit(this.tooltipEvent);
+      this.hideTooltip();
+    }
+  }
+  
+  formatTooltipDate(dateStr: string): string {
+    const [datePart] = dateStr.split(' ');
+    const [year, month, day] = datePart.split('-');
+    const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+    return date.toLocaleDateString('en-GB', options);
+  }
+  
+  formatTooltipTime(start: string, end: string): string {
+    const startTime = start.split(' ')[1] || '00:00';
+    const endTime = end.split(' ')[1] || '00:00';
+    return `${startTime} - ${endTime}`;
+  }
+  
+  getStatusClass(status?: string): string {
+    switch (status?.toLowerCase()) {
+      case 'confirmed': return 'status-confirmed';
+      case 'pending': return 'status-pending';
+      case 'draft': return 'status-draft';
+      case 'cancelled': return 'status-cancelled';
+      default: return 'status-default';
+    }
+  }
+  
+  getResourceName(resourceId: string): string {
+    const resource = this.resources.find(r => r.id === resourceId);
+    return resource?.name || 'Unassigned';
   }
 
   isDragOver(resourceId: string, dayIndex: number): boolean {

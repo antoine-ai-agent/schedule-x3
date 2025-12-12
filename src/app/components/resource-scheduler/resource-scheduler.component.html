@@ -62,6 +62,8 @@
                 (dragstart)="onDragStart($event, event)"
                 (dragend)="onDragEnd($event)"
                 (click)="onEventClick(event)"
+                (mouseenter)="showTooltip($event, event)"
+                (mouseleave)="hideTooltip()"
               >
                 <!-- Left resize handle -->
                 <div 
@@ -202,6 +204,8 @@
                   (dragstart)="onDragStart($event, event)"
                   (dragend)="onDragEnd($event)"
                   (click)="onEventClick(event)"
+                  (mouseenter)="showTooltip($event, event)"
+                  (mouseleave)="hideTooltip()"
                 >
                   <div class="event-title">{{ event.title }}</div>
                   <div class="event-time">{{ getEventTime(event) }}</div>
@@ -219,6 +223,74 @@
           }
         </div>
       }
+    </div>
+  }
+  
+  <!-- Event Tooltip -->
+  @if (tooltipVisible && tooltipEvent) {
+    <div 
+      class="event-tooltip"
+      [style.left.px]="tooltipPosition.x"
+      [style.top.px]="tooltipPosition.y"
+      (mouseenter)="keepTooltipOpen()"
+      (mouseleave)="hideTooltip()"
+    >
+      <div class="tooltip-header">
+        <span class="tooltip-client">CLIENT: {{ tooltipEvent.client || 'N/A' }}</span>
+      </div>
+      <div class="tooltip-title">{{ tooltipEvent.title }}</div>
+      <div class="tooltip-status" [ngClass]="getStatusClass(tooltipEvent.status)">
+        <span class="status-dot"></span>
+        {{ tooltipEvent.status || 'Draft' }}
+      </div>
+      
+      <div class="tooltip-details">
+        <div class="tooltip-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+          </svg>
+          <span>{{ formatTooltipDate(tooltipEvent.start) }}</span>
+        </div>
+        <div class="tooltip-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+          </svg>
+          <span>{{ formatTooltipTime(tooltipEvent.start, tooltipEvent.end) }}</span>
+        </div>
+        <div class="tooltip-row">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span>{{ getResourceName(tooltipEvent.resourceId) }}</span>
+        </div>
+        @if (tooltipEvent.assignee) {
+          <div class="tooltip-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>Assigned: {{ tooltipEvent.assignee }}</span>
+          </div>
+        }
+      </div>
+      
+      @if (tooltipEvent.workOrderCode) {
+        <div class="tooltip-code">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
+          </svg>
+          <span>{{ tooltipEvent.workOrderCode }}</span>
+        </div>
+      }
+      
+      <div class="tooltip-footer">
+        <span class="tooltip-hint">Click to edit • Drag to move</span>
+        <button class="tooltip-duplicate-btn" (click)="onDuplicateEvent($event)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+          </svg>
+          Duplicate
+        </button>
+      </div>
     </div>
   }
 </div>

@@ -354,7 +354,6 @@
   margin: 0 -8px;
   cursor: pointer;
   border-radius: 4px;
-  border: 2px solid transparent;
   transition: all 0.2s;
   
   &:hover {
@@ -362,8 +361,7 @@
   }
   
   &.selected {
-    border-color: #004494;
-    background-color: rgba(0, 68, 148, 0.05);
+    background-color: rgba(0, 68, 148, 0.08);
   }
 }
 
@@ -396,6 +394,63 @@
   }
 }
 
+// Layout Toggle
+.layout-toggle-container {
+  padding: 8px 16px 16px;
+}
+
+.layout-toggle {
+  display: flex;
+  width: 100%;
+  background: #f0f0f0;
+  border-radius: 6px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.chevron {
+  transition: transform 0.2s;
+  
+  &.rotated {
+    transform: rotate(90deg);
+  }
+}
+
+.toggle-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #666;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  svg {
+    fill: #666;
+  }
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+  
+  &.active {
+    background: #fff;
+    color: #004494;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    
+    svg {
+      fill: #004494;
+    }
+  }
+}
+
 // Dropdown Backdrop
 .dropdown-backdrop {
   position: fixed;
@@ -417,6 +472,196 @@
   flex: 1;
   overflow: auto;
   background-color: #f5f5f5;
+}
+
+// =============================================
+// LIST VIEW
+// =============================================
+
+.list-view {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  margin: 16px;
+  overflow: hidden;
+}
+
+.list-header {
+  display: flex;
+  background: #f8f9fa;
+  border-bottom: 2px solid #e0e0e0;
+  font-weight: 600;
+  font-size: 12px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  .sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: #e9ecef;
+    }
+  }
+  
+  .sort-indicator {
+    margin-left: 4px;
+    font-size: 10px;
+  }
+}
+
+.list-body {
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+}
+
+.list-row {
+  display: flex;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: #f8f9fa;
+  }
+  
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.list-col {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  
+  &.col-status {
+    width: 100px;
+    flex-shrink: 0;
+  }
+  
+  &.col-title {
+    flex: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    
+    .event-title {
+      font-weight: 500;
+      color: #333;
+    }
+    
+    .event-client {
+      font-size: 11px;
+      color: #004494;
+    }
+  }
+  
+  &.col-date {
+    width: 120px;
+    flex-shrink: 0;
+    color: #666;
+  }
+  
+  &.col-time {
+    width: 120px;
+    flex-shrink: 0;
+    color: #666;
+  }
+  
+  &.col-resource {
+    width: 150px;
+    flex-shrink: 0;
+    color: #666;
+  }
+  
+  &.col-assignee {
+    width: 150px;
+    flex-shrink: 0;
+    color: #666;
+  }
+  
+  &.col-actions {
+    width: 60px;
+    flex-shrink: 0;
+    justify-content: center;
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: capitalize;
+  
+  &.status-new {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+  }
+  
+  &.status-unconfirmed {
+    background-color: #fff3e0;
+    color: #e65100;
+  }
+  
+  &.status-confirmed_without_resource {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+  
+  &.status-confirmed {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+  }
+  
+  &.status-completed {
+    background-color: #e3f2fd;
+    color: #1565c0;
+  }
+  
+  &.status-cancelled {
+    background-color: #fafafa;
+    color: #757575;
+  }
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  &:hover {
+    background: #e9ecef;
+    color: #004494;
+  }
+}
+
+.list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #999;
+  
+  p {
+    margin-top: 16px;
+    font-size: 14px;
+  }
 }
 
 .calendar-container {

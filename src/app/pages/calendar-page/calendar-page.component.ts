@@ -61,6 +61,11 @@ export class CalendarPageComponent implements OnInit {
   showViewSettings = signal<boolean>(false);
   showStatusFilter = signal<boolean>(false);
   showDatePicker = signal<boolean>(false);
+  showLayoutToggle = signal<boolean>(false);
+  
+  // List view sorting
+  listSortField = signal<'date' | 'title' | 'status'>('date');
+  listSortDirection = signal<'asc' | 'desc'>('desc'); // desc = newest first
   
   // Date range
   dateRangeStart = signal<Date>(new Date());
@@ -238,17 +243,93 @@ export class CalendarPageComponent implements OnInit {
     this.isModalOpen.set(true);
   }
   
+  onEventDuplicate(event: SchedulerEvent): void {
+    console.log('Duplicating event:', event);
+    
+    // Open modal with duplicated data (don't add to list yet - wait for save)
+    const formData: Partial<WorkOrderFormData> = {
+      code: '', // New code will be generated
+      status: 'new',
+      title: `${event.title} (Copy)`,
+      description: event.description || '',
+      startAt: this.convertToDateTimeLocal(event.start),
+      endAt: this.convertToDateTimeLocal(event.end),
+      mainResourceId: event.resourceId,
+      mainResourceType: this.activeTab(),
+      clientName: event.client || '',
+      staffAssignments: event.assignee ? [{
+        staffId: 0,
+        staffName: event.assignee,
+        roleId: 0,
+        roleName: 'Photographer',
+        isMain: true,
+        startAt: this.convertToDateTimeLocal(event.start),
+        endAt: this.convertToDateTimeLocal(event.end)
+      }] : [],
+      pNumbers: []
+    };
+    
+    this.selectedEvent.set(null);
+    this.modalFormData.set(formData);
+    this.isModalOpen.set(true);
+  }
+  
   onModalClose(): void {
     this.isModalOpen.set(false);
     this.selectedEvent.set(null);
     this.modalFormData.set(undefined);
+    // Don't reload data on close - keep current state
   }
   
   async onModalSave(formData: WorkOrderFormData): Promise<void> {
     console.log('Saving work order:', formData);
-    // TODO: Implement save to Supabase
+    
+    // Determine resource ID - use form data or default based on active tab
+    const resourceId = formData.mainResourceId || 
+      (this.activeTab() === 'photo' ? 'unassigned-photo' : 'unassigned-video');
+    
+    // Close modal immediately for better UX
     this.isModalOpen.set(false);
-    await this.loadData(); // Refresh data
+    this.selectedEvent.set(null);
+    this.modalFormData.set(undefined);
+    
+    // Save to Supabase
+    const savedEvent = await this.supabaseService.createWorkOrder({
+      title: formData.title || 'Untitled Event',
+      description: formData.description,
+      status: formData.status || 'new',
+      startAt: formData.startAt.replace('T', ' '),
+      endAt: formData.endAt.replace('T', ' '),
+      mainResourceId: resourceId,
+      mainResourceType: this.activeTab(),
+      clientName: formData.clientName
+    });
+    
+    if (savedEvent) {
+      console.log('Event saved to database:', savedEvent);
+      
+      // Add saved event to local state
+      if (this.activeTab() === 'photo') {
+        this.photoEvents.update(events => [...events, savedEvent]);
+      } else {
+        this.videoEvents.update(events => [...events, savedEvent]);
+      }
+    } else {
+      console.error('Failed to save event to database');
+      // Optionally show error message to user
+    }
+  }
+  
+  private getStatusColor(status: string): string {
+    switch (status) {
+      case 'new': return '#E040FB';
+      case 'unconfirmed': return '#FFB300';
+      case 'confirmed_without_resource': return '#00E676';
+      case 'confirmed': return '#00C853';
+      case 'completed': return '#2979FF';
+      case 'cancelled': return '#BDBDBD';
+      default: return '#9E9E9E';
+    }
   }
   
   async onModalDelete(workOrderId: number): Promise<void> {
@@ -375,5 +456,68 @@ export class CalendarPageComponent implements OnInit {
   
   formatDateForInput(date: Date): string {
     return date.toISOString().split('T')[0];
+  }
+  
+  // List view helpers
+  formatListDate(dateStr: string): string {
+    const [datePart] = dateStr.split(' ');
+    const [year, month, day] = datePart.split('-');
+    const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+    return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  
+  formatListTime(start: string, end: string): string {
+    const startTime = start.split(' ')[1] || '00:00';
+    const endTime = end.split(' ')[1] || '00:00';
+    return `${startTime} - ${endTime}`;
+  }
+  
+  getResourceNameById(resourceId: string): string {
+    const resources = this.getCurrentResources();
+    const resource = resources.find(r => r.id === resourceId);
+    return resource?.name || 'Unassigned';
+  }
+  
+  // Sorting for list view
+  getSortedEvents(): SchedulerEvent[] {
+    const events = [...this.getCurrentEvents()];
+    const field = this.listSortField();
+    const direction = this.listSortDirection();
+    
+    events.sort((a, b) => {
+      let comparison = 0;
+      
+      if (field === 'date') {
+        comparison = a.start.localeCompare(b.start);
+      } else if (field === 'title') {
+        comparison = a.title.localeCompare(b.title);
+      } else if (field === 'status') {
+        comparison = a.status.localeCompare(b.status);
+      }
+      
+      return direction === 'asc' ? comparison : -comparison;
+    });
+    
+    return events;
+  }
+  
+  toggleSortDirection(): void {
+    this.listSortDirection.update(dir => dir === 'asc' ? 'desc' : 'asc');
+  }
+  
+  setSortField(field: 'date' | 'title' | 'status'): void {
+    if (this.listSortField() === field) {
+      this.toggleSortDirection();
+    } else {
+      this.listSortField.set(field);
+      this.listSortDirection.set('desc');
+    }
+  }
+  
+  getSortLabel(): string {
+    const field = this.listSortField();
+    const dir = this.listSortDirection();
+    const fieldLabel = field === 'date' ? 'Date' : field === 'title' ? 'Title' : 'Status';
+    return `${fieldLabel} ${dir === 'desc' ? '↓' : '↑'}`;
   }
 }

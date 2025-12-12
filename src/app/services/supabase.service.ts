@@ -1,36 +1,9 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
+import { Resource, SchedulerEvent, EventStatus, STATUS_CONFIG } from '../models/resource.model';
 
-export interface Resource {
-  id: string;
-  name: string;
-  type: string;
-  order: number;
-}
-
-export interface SchedulerEvent {
-  id: string;
-  title: string;
-  start: string;
-  end: string;
-  resourceId: string;
-  status: 'draft' | 'pending' | 'confirmed' | 'cancelled';
-  assignee?: string;
-  assigneeAvatar?: string;
-  description?: string;
-  color?: string;
-  workOrderId?: number;
-  workOrderCode?: string;
-}
-
-const STATUS_COLORS: { [key: string]: string } = {
-  draft: '#9E9E9E',
-  pending: '#FFC107',
-  confirmed: '#4CAF50',
-  cancelled: '#F44336',
-  completed: '#2196F3'
-};
+export type { Resource, SchedulerEvent, EventStatus };
 
 @Injectable({
   providedIn: 'root'
@@ -97,6 +70,66 @@ export class SupabaseService {
     return (data || []).map((wo: any) => this.workOrderToSchedulerEvent(wo));
   }
 
+  async createWorkOrder(formData: {
+    title: string;
+    description?: string;
+    status: string;
+    startAt: string;
+    endAt: string;
+    mainResourceId?: string;
+    mainResourceType?: string;
+    clientName?: string;
+  }): Promise<SchedulerEvent | null> {
+    const code = 'WO-' + Date.now();
+    
+    const { data: workOrder, error: woError } = await this.supabase
+      .from('work_orders')
+      .insert({
+        code,
+        status: this.reverseMapStatus(formData.status),
+        start_at: formData.startAt.replace(' ', 'T') + ':00',
+        end_at: formData.endAt.replace(' ', 'T') + ':00',
+        main_resource_id: formData.mainResourceId || null,
+        main_resource_type: formData.mainResourceType || 'photo',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+
+    if (woError) {
+      console.error('Error creating work order:', woError);
+      return null;
+    }
+
+    if (formData.title) {
+      await this.supabase
+        .from('work_order_translations')
+        .insert({
+          work_order_id: workOrder.id,
+          language: 'en',
+          title: formData.title,
+          short_title: formData.title.substring(0, 50),
+          description: formData.description || ''
+        });
+    }
+
+    console.log('Work order created:', workOrder);
+    return this.workOrderToSchedulerEvent({ ...workOrder, work_order_translations: [{ title: formData.title }] });
+  }
+
+  private reverseMapStatus(status: string): string {
+    const map: Record<string, string> = {
+      'new': 'draft',
+      'unconfirmed': 'pending',
+      'confirmed': 'confirmed',
+      'confirmed_without_resource': 'confirmed',
+      'completed': 'completed',
+      'cancelled': 'cancelled'
+    };
+    return map[status] || 'draft';
+  }
+
   async updateWorkOrder(event: SchedulerEvent): Promise<SchedulerEvent | null> {
     if (!event.workOrderId) {
       console.error('No work order ID provided');
@@ -106,7 +139,7 @@ export class SupabaseService {
     const { data, error } = await this.supabase
       .from('work_orders')
       .update({
-        status: event.status,
+        status: this.reverseMapStatus(event.status),
         start_at: event.start.replace(' ', 'T') + ':00',
         end_at: event.end.replace(' ', 'T') + ':00',
         main_resource_id: event.resourceId,
@@ -127,6 +160,7 @@ export class SupabaseService {
   private workOrderToSchedulerEvent(wo: any): SchedulerEvent {
     const translation = wo.work_order_translations?.[0];
     const title = translation?.title || translation?.short_title || wo.code;
+    const status = this.mapStatus(wo.status);
 
     return {
       id: 'wo-' + wo.id,
@@ -134,12 +168,26 @@ export class SupabaseService {
       start: this.isoToSchedulerFormat(wo.start_at),
       end: this.isoToSchedulerFormat(wo.end_at),
       resourceId: wo.main_resource_id || 'unassigned-photo',
-      status: wo.status,
+      status,
       description: translation?.description,
-      color: STATUS_COLORS[wo.status] || '#9E9E9E',
+      color: STATUS_CONFIG[status]?.color || '#9E9E9E',
       workOrderId: wo.id,
       workOrderCode: wo.code
     };
+  }
+
+  private mapStatus(status: string): EventStatus {
+    const statusMap: Record<string, EventStatus> = {
+      'draft': 'new',
+      'pending': 'unconfirmed',
+      'confirmed': 'confirmed',
+      'cancelled': 'cancelled',
+      'completed': 'completed',
+      'new': 'new',
+      'unconfirmed': 'unconfirmed',
+      'confirmed_without_resource': 'confirmed_without_resource'
+    };
+    return statusMap[status] || 'new';
   }
 
   private isoToSchedulerFormat(isoStr: string): string {

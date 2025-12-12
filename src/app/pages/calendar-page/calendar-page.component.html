@@ -61,8 +61,8 @@
       [value]="viewMode()"
       (change)="setViewMode($any($event.target).value); updateDateRange()"
     >
-      <option value="week">Weekly</option>
       <option value="day">Daily</option>
+      <option value="week">Weekly</option>
       <option value="month">Monthly</option>
     </select>
     
@@ -129,8 +129,8 @@
           </div>
           
           <div class="dropdown-content">
-            <!-- Layout -->
-            <div class="settings-row" (click)="setLayoutMode(layoutMode() === 'calendar' ? 'list' : 'calendar')">
+            <!-- Layout Toggle -->
+            <div class="settings-row" (click)="showLayoutToggle.set(!showLayoutToggle())">
               <div class="settings-row-left">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="7" height="7"></rect>
@@ -142,11 +142,37 @@
               </div>
               <div class="settings-row-right">
                 <span class="settings-value">{{ layoutMode() === 'calendar' ? 'Calendar' : 'List' }}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="chevron" [class.rotated]="showLayoutToggle()" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
                 </svg>
               </div>
             </div>
+            @if (showLayoutToggle()) {
+              <div class="layout-toggle-container" (click)="$event.stopPropagation()">
+                <div class="layout-toggle">
+                  <button 
+                    class="toggle-btn" 
+                    [class.active]="layoutMode() === 'calendar'"
+                    (click)="setLayoutMode('calendar')"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+                    </svg>
+                    Calendar
+                  </button>
+                  <button 
+                    class="toggle-btn" 
+                    [class.active]="layoutMode() === 'list'"
+                    (click)="setLayoutMode('list')"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
+                    </svg>
+                    List
+                  </button>
+                </div>
+              </div>
+            }
             
             <!-- Room Visibility -->
             <div class="settings-row">
@@ -241,19 +267,86 @@
     <div class="dropdown-backdrop" (click)="closeAllDropdowns()"></div>
   }
 
-  <!-- Content Area - Resource Scheduler -->
+  <!-- Content Area -->
   <div class="content-area">
-    <app-resource-scheduler
-      [resources]="getCurrentResources()"
-      [events]="getCurrentEvents()"
-      [resourceType]="activeTab()"
-      [currentDate]="currentDate()"
-      [viewMode]="viewMode()"
-      (eventDrop)="onEventDrop($event)"
-      (eventClick)="onEventClick($event)"
-      (dateChange)="onDateChange($event)"
-      (dayClick)="goToDayView($event)"
-    ></app-resource-scheduler>
+    @if (layoutMode() === 'calendar') {
+      <!-- Calendar View -->
+      <app-resource-scheduler
+        [resources]="getCurrentResources()"
+        [events]="getCurrentEvents()"
+        [resourceType]="activeTab()"
+        [currentDate]="currentDate()"
+        [viewMode]="viewMode()"
+        (eventDrop)="onEventDrop($event)"
+        (eventClick)="onEventClick($event)"
+        (eventDuplicate)="onEventDuplicate($event)"
+        (dateChange)="onDateChange($event)"
+        (dayClick)="goToDayView($event)"
+      ></app-resource-scheduler>
+    } @else {
+      <!-- List View -->
+      <div class="list-view">
+        <div class="list-header">
+          <div class="list-col col-status sortable" (click)="setSortField('status')">
+            Status
+            @if (listSortField() === 'status') {
+              <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
+            }
+          </div>
+          <div class="list-col col-title sortable" (click)="setSortField('title')">
+            Title
+            @if (listSortField() === 'title') {
+              <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
+            }
+          </div>
+          <div class="list-col col-date sortable" (click)="setSortField('date')">
+            Date
+            @if (listSortField() === 'date') {
+              <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
+            }
+          </div>
+          <div class="list-col col-time">Time</div>
+          <div class="list-col col-resource">Resource</div>
+          <div class="list-col col-assignee">Assignee</div>
+          <div class="list-col col-actions"></div>
+        </div>
+        <div class="list-body">
+          @for (event of getSortedEvents(); track event.id) {
+            <div class="list-row" (click)="onEventClick(event)">
+              <div class="list-col col-status">
+                <span class="status-badge" [class]="'status-' + event.status">
+                  {{ event.status }}
+                </span>
+              </div>
+              <div class="list-col col-title">
+                <span class="event-title">{{ event.title }}</span>
+                @if (event.client) {
+                  <span class="event-client">{{ event.client }}</span>
+                }
+              </div>
+              <div class="list-col col-date">{{ formatListDate(event.start) }}</div>
+              <div class="list-col col-time">{{ formatListTime(event.start, event.end) }}</div>
+              <div class="list-col col-resource">{{ getResourceNameById(event.resourceId) }}</div>
+              <div class="list-col col-assignee">{{ event.assignee || '-' }}</div>
+              <div class="list-col col-actions">
+                <button class="action-btn" (click)="onEventDuplicate(event); $event.stopPropagation()" title="Duplicate">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          } @empty {
+            <div class="list-empty">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="#ccc">
+                <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+              </svg>
+              <p>No events found</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 
   <!-- Footer Actions -->

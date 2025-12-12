@@ -1,11 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { EventStatus, STATUS_CONFIG } from '../../models/resource.model';
 
 export interface WorkOrderFormData {
   id?: number;
   code: string;
-  status: 'draft' | 'pending' | 'confirmed' | 'cancelled';
+  status: EventStatus;
   genre: string;
   title: string;
   shortTitle: string;
@@ -80,10 +81,12 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   formData: WorkOrderFormData = this.getEmptyForm();
   
   statusOptions = [
-    { id: 'draft', name: 'Draft', color: '#9E9E9E' },
-    { id: 'pending', name: 'Pending', color: '#FFC107' },
-    { id: 'confirmed', name: 'Confirmed', color: '#4CAF50' },
-    { id: 'cancelled', name: 'Cancelled', color: '#F44336' }
+    { id: 'new', name: 'Draft', description: 'Newly Created Booking', color: '#E040FB' },
+    { id: 'unconfirmed', name: 'Unconfirm', description: 'Pending confirmation', color: '#FFB300' },
+    { id: 'confirmed_without_resource', name: 'Confirm no resource', description: 'Awaiting Review', color: '#00E676' },
+    { id: 'confirmed', name: 'Confirm', description: 'Confirmed (will sync with Beluga)', color: '#00C853' },
+    { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2979FF' },
+    { id: 'cancelled', name: 'Cancel', description: 'Booking Cancelled', color: '#BDBDBD' }
   ];
 
   genreOptions = [
@@ -98,6 +101,7 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   ];
 
   activeSection = 'details'; // 'details' | 'resources' | 'pnumbers'
+  showDeleteConfirm = false;
 
   ngOnInit(): void {
     if (this.initialData) {
@@ -121,7 +125,7 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
     
     return {
       code: '',
-      status: 'draft',
+      status: 'new',
       genre: '',
       title: '',
       shortTitle: '',
@@ -158,12 +162,7 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
     this.save.emit(this.formData);
   }
 
-  onDelete(): void {
-    if (this.formData.id && confirm('Are you sure you want to delete this work order?')) {
-      this.delete.emit(this.formData.id);
-    }
-  }
-
+  
   onBackdropClick(event: MouseEvent): void {
     if ((event.target as HTMLElement).classList.contains('modal-backdrop')) {
       this.onClose();
@@ -211,5 +210,21 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
 
   setSection(section: string): void {
     this.activeSection = section;
+  }
+  
+  // Delete confirmation
+  confirmDelete(): void {
+    this.showDeleteConfirm = true;
+  }
+  
+  cancelDelete(): void {
+    this.showDeleteConfirm = false;
+  }
+  
+  onDelete(): void {
+    if (this.workOrderId) {
+      this.delete.emit(this.workOrderId);
+    }
+    this.showDeleteConfirm = false;
   }
 }
