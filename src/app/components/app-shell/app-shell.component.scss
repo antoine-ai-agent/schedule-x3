@@ -43,24 +43,23 @@
   &__logo {
     display: flex;
     align-items: center;
+    gap: 10px;
     font-size: 24px;
     font-weight: 600;
     letter-spacing: -0.5px;
   }
 
-  &__logo-icon {
-    color: #00d4aa;
-    font-weight: 700;
-  }
-
-  &__logo-star {
-    color: #ffd617;
-    font-size: 16px;
-    margin: 0 2px;
+  &__logo-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
   }
 
   &__logo-text {
     color: white;
+    font-size: 20px;
+    font-weight: 600;
   }
 
   &__right {

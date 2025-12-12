@@ -122,10 +122,154 @@
   .alert-cell {
     font-size: 11px;
     color: #856404;
-    text-align: center;
+    padding: 4px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
 
     &.has-alert {
-      background-color: rgba(255, 193, 7, 0.2);
+      background-color: rgba(255, 193, 7, 0.3);
+    }
+    
+    &.editing {
+      background-color: #fff8dc;
+      padding: 2px;
+    }
+  }
+}
+
+// Alert Display Mode
+.alert-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: rgba(255, 193, 7, 0.2);
+    
+    .alert-clear-btn {
+      opacity: 1;
+    }
+    
+    .alert-placeholder {
+      opacity: 1;
+    }
+  }
+  
+  .alert-text {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: #856404;
+  }
+  
+  .alert-placeholder {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: #a08030;
+    opacity: 0.5;
+    font-style: italic;
+  }
+  
+  .alert-clear-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s, background-color 0.2s;
+    border-radius: 50%;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    svg {
+      fill: #856404;
+    }
+  }
+}
+
+// Alert Edit Mode
+.alert-edit-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 2px;
+}
+
+.alert-input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #d4a800;
+  border-radius: 4px;
+  background-color: #fff;
+  font-size: 12px;
+  color: #333;
+  outline: none;
+  
+  &:focus {
+    border-color: #b8860b;
+    box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.2);
+  }
+  
+  &::placeholder {
+    color: #999;
+    font-style: italic;
+  }
+}
+
+.alert-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.alert-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  
+  &.save {
+    background-color: #28a745;
+    
+    &:hover {
+      background-color: #218838;
+    }
+    
+    svg {
+      fill: #fff;
+    }
+  }
+  
+  &.cancel {
+    background-color: #6c757d;
+    
+    &:hover {
+      background-color: #5a6268;
+    }
+    
+    svg {
+      fill: #fff;
     }
   }
 }
@@ -280,7 +424,199 @@
   }
 }
 
-// Responsive
+// =============================================
+// DAY VIEW STYLES
+// =============================================
+
+.day-view-grid {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-view-header {
+  display: flex;
+  border-bottom: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  
+  .header-label {
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+}
+
+.hours-header {
+  flex: 1;
+  display: flex;
+  
+  .hour-cell-header {
+    flex: 1;
+    min-width: 60px; // Each full hour = 2 x 30min slots
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #004494;
+    color: #fff;
+    
+    &:first-child {
+      border-left: none;
+    }
+  }
+}
+
+.day-view-row {
+  display: flex;
+  border-bottom: 1px solid #e0e0e0;
+  min-height: 50px;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &.unassigned {
+    .resource-name {
+      font-weight: 600;
+      background-color: #f0f0f0;
+    }
+  }
+  
+  .resource-name {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+.hours-container {
+  flex: 1;
+  display: flex;
+  position: relative;
+  min-height: 50px;
+}
+
+.hour-slot {
+  flex: 1;
+  min-width: 30px; // 30min slot width
+  transition: background-color 0.2s;
+  
+  &.full-hour {
+    border-left: 1px solid #ccc;
+  }
+  
+  &.half-hour {
+    border-left: 1px dashed #e0e0e0;
+  }
+  
+  &:first-child {
+    border-left: none;
+  }
+  
+  &:hover {
+    background-color: rgba(0, 68, 148, 0.05);
+  }
+  
+  &.drag-over {
+    background-color: rgba(0, 68, 148, 0.15);
+  }
+}
+
+// Day Event Card (positioned absolutely)
+.day-event-card {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  border-left: 4px solid #4CAF50;
+  border-radius: 4px;
+  background-color: #e8f5e9;
+  cursor: grab;
+  transition: box-shadow 0.2s ease;
+  overflow: hidden;
+  z-index: 5;
+  
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    z-index: 6;
+    
+    .resize-handle {
+      opacity: 1;
+    }
+  }
+  
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.event-content {
+  flex: 1;
+  padding: 4px 8px;
+  min-width: 0;
+  overflow: hidden;
+  
+  .event-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .event-time {
+    font-size: 10px;
+    color: #666;
+    white-space: nowrap;
+  }
+}
+
+// Resize Handles
+.resize-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+  transition: opacity 0.2s, background-color 0.2s;
+  
+  svg {
+    fill: #666;
+  }
+  
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+    
+    svg {
+      fill: #333;
+    }
+  }
+}
+
+.resize-left {
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.resize-right {
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+// =============================================
+// RESPONSIVE
+// =============================================
+
 @media (max-width: 1024px) {
   .resource-cell {
     flex: 0 0 100px;
@@ -290,5 +626,10 @@
 
   .day-cell {
     min-width: 80px;
+  }
+  
+  .hour-slot,
+  .hours-header .hour-cell {
+    min-width: 50px;
   }
 }

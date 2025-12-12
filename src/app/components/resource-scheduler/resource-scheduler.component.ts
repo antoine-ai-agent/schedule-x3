@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Resource, SchedulerEvent, DayColumn, WeekRange, ResourceType } from '../../models/resource.model';
 
 export type ViewMode = 'day' | 'week' | 'month';
@@ -7,7 +8,7 @@ export type ViewMode = 'day' | 'week' | 'month';
 @Component({
   selector: 'app-resource-scheduler',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './resource-scheduler.component.html',
   styleUrl: './resource-scheduler.component.scss'
 })
@@ -26,12 +27,30 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   days: DayColumn[] = [];
   weekRange: WeekRange = { start: new Date(), end: new Date(), label: '' };
   
+  // Hours for day view (7am to 9pm) - each slot is 30 minutes
+  dayViewHours: number[] = [
+    7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5,
+    13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5,
+    19, 19.5, 20, 20.5, 21
+  ];
+  
+  // Full hours for header display
+  dayViewFullHours: number[] = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+  
   // Drag state
   draggedEvent: SchedulerEvent | null = null;
-  dragOverCell: { resourceId: string; dayIndex: number } | null = null;
+  dragOverCell: { resourceId: string; dayIndex: number; hour?: number } | null = null;
+  
+  // Resize state
+  resizingEvent: SchedulerEvent | null = null;
+  resizeDirection: 'start' | 'end' | null = null;
+  resizeStartX: number = 0;
+  resizeStartHour: number = 0;
 
-  // Day alerts (mock data)
+  // Day alerts (editable)
   dayAlerts: Record<string, string> = {};
+  editingAlertDay: string | null = null;
+  editingAlertValue: string = '';
 
   ngOnInit(): void {
     this.setupAlerts();
@@ -144,6 +163,41 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     day5.setDate(day5.getDate() + 5);
     this.dayAlerts[this.formatDateStr(day5)] = 'no studio available';
   }
+  
+  // Alert editing methods
+  startEditingAlert(dayStr: string): void {
+    this.editingAlertDay = dayStr;
+    this.editingAlertValue = this.dayAlerts[dayStr] || '';
+  }
+  
+  saveAlert(dayStr: string): void {
+    if (this.editingAlertValue.trim()) {
+      this.dayAlerts[dayStr] = this.editingAlertValue.trim();
+    } else {
+      delete this.dayAlerts[dayStr];
+    }
+    this.editingAlertDay = null;
+    this.editingAlertValue = '';
+  }
+  
+  cancelEditingAlert(): void {
+    this.editingAlertDay = null;
+    this.editingAlertValue = '';
+  }
+  
+  clearAlert(dayStr: string): void {
+    delete this.dayAlerts[dayStr];
+    this.editingAlertDay = null;
+    this.editingAlertValue = '';
+  }
+  
+  onAlertInputKeydown(event: KeyboardEvent, dayStr: string): void {
+    if (event.key === 'Enter') {
+      this.saveAlert(dayStr);
+    } else if (event.key === 'Escape') {
+      this.cancelEditingAlert();
+    }
+  }
 
   private getWeekStart(date: Date): Date {
     const d = new Date(date);
@@ -188,6 +242,188 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
       'border-left-color': baseColor,
       'background-color': this.lightenColor(baseColor, 0.85)
     };
+  }
+  
+  // Day view specific methods
+  getEventStyleForDayView(event: SchedulerEvent): Record<string, string> {
+    const baseColor = event.color || '#4CAF50';
+    const startHour = this.getEventStartHourDecimal(event);
+    const endHour = this.getEventEndHourDecimal(event);
+    const duration = endHour - startHour;
+    
+    // Calculate position and width based on hours (with 30min precision)
+    const startOffset = startHour - 7; // 7am is the start
+    const totalHours = 14; // 7am to 9pm = 14 hours
+    const leftPercent = (startOffset / totalHours) * 100;
+    const widthPercent = Math.max((duration / totalHours) * 100, 3); // Min 3% width
+    
+    return {
+      'left': `${leftPercent}%`,
+      'width': `${widthPercent}%`,
+      'border-left-color': baseColor,
+      'background-color': this.lightenColor(baseColor, 0.85)
+    };
+  }
+  
+  // Get start hour as decimal (e.g., 8:30 = 8.5)
+  getEventStartHourDecimal(event: SchedulerEvent): number {
+    const time = event.start.split(' ')[1];
+    if (!time) return 8;
+    const [hours, minutes] = time.split(':');
+    return parseInt(hours, 10) + (parseInt(minutes, 10) / 60);
+  }
+  
+  // Get end hour as decimal (e.g., 10:30 = 10.5)
+  getEventEndHourDecimal(event: SchedulerEvent): number {
+    const time = event.end.split(' ')[1];
+    if (!time) return 10;
+    const [hours, minutes] = time.split(':');
+    return parseInt(hours, 10) + (parseInt(minutes, 10) / 60);
+  }
+  
+  getEventStartHour(event: SchedulerEvent): number {
+    const time = event.start.split(' ')[1];
+    if (!time) return 8;
+    const [hours] = time.split(':');
+    return parseInt(hours, 10);
+  }
+  
+  getEventEndHour(event: SchedulerEvent): number {
+    const time = event.end.split(' ')[1];
+    if (!time) return 10;
+    const [hours] = time.split(':');
+    return parseInt(hours, 10);
+  }
+  
+  formatHour(hour: number): string {
+    const h = Math.floor(hour);
+    const isHalf = hour % 1 !== 0;
+    if (isHalf) return ''; // Don't show label for half hours
+    if (h < 12) return `${h}am`;
+    if (h === 12) return '12pm';
+    return `${h - 12}pm`;
+  }
+  
+  formatHourFull(hour: number): string {
+    if (hour < 12) return `${hour}am`;
+    if (hour === 12) return '12pm';
+    return `${hour - 12}pm`;
+  }
+  
+  isFullHour(hour: number): boolean {
+    return hour % 1 === 0;
+  }
+  
+  // Resize handlers
+  onResizeStart(event: MouseEvent, schedulerEvent: SchedulerEvent, direction: 'start' | 'end'): void {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    this.resizingEvent = schedulerEvent;
+    this.resizeDirection = direction;
+    this.resizeStartX = event.clientX;
+    this.resizeStartHour = direction === 'start' 
+      ? this.getEventStartHourDecimal(schedulerEvent) 
+      : this.getEventEndHourDecimal(schedulerEvent);
+    
+    // Add global mouse listeners
+    document.addEventListener('mousemove', this.onResizeMove.bind(this));
+    document.addEventListener('mouseup', this.onResizeEnd.bind(this));
+  }
+  
+  onResizeMove(event: MouseEvent): void {
+    if (!this.resizingEvent || !this.resizeDirection) return;
+    
+    const deltaX = event.clientX - this.resizeStartX;
+    const halfHourWidth = 30; // Approximate width per 30min in pixels
+    const halfHourDelta = Math.round(deltaX / halfHourWidth) * 0.5; // Snap to 30min
+    
+    let newHour = this.resizeStartHour + halfHourDelta;
+    newHour = Math.max(7, Math.min(21, newHour)); // Clamp between 7am and 9pm
+    
+    const dateStr = this.resizingEvent.start.split(' ')[0];
+    const timeStr = this.formatTimeFromDecimal(newHour);
+    
+    if (this.resizeDirection === 'start') {
+      const endHour = this.getEventEndHourDecimal(this.resizingEvent);
+      if (newHour < endHour - 0.5) { // Min 30min duration
+        this.resizingEvent = {
+          ...this.resizingEvent,
+          start: `${dateStr} ${timeStr}`
+        };
+      }
+    } else {
+      const startHour = this.getEventStartHourDecimal(this.resizingEvent);
+      if (newHour > startHour + 0.5) { // Min 30min duration
+        this.resizingEvent = {
+          ...this.resizingEvent,
+          end: `${dateStr} ${timeStr}`
+        };
+      }
+    }
+  }
+  
+  onResizeEnd(event: MouseEvent): void {
+    if (this.resizingEvent) {
+      // Emit the updated event
+      this.eventDrop.emit({
+        event: this.resizingEvent,
+        newResourceId: this.resizingEvent.resourceId,
+        newStart: this.resizingEvent.start,
+        newEnd: this.resizingEvent.end
+      });
+    }
+    
+    this.resizingEvent = null;
+    this.resizeDirection = null;
+    
+    // Remove global listeners
+    document.removeEventListener('mousemove', this.onResizeMove.bind(this));
+    document.removeEventListener('mouseup', this.onResizeEnd.bind(this));
+  }
+  
+  // Drop on specific hour in day view (with 30min precision)
+  onDropOnHour(event: DragEvent, resourceId: string, hour: number): void {
+    event.preventDefault();
+    this.dragOverCell = null;
+    
+    if (this.draggedEvent) {
+      const dayStr = this.days[0].dateStr;
+      const duration = this.getEventEndHourDecimal(this.draggedEvent) - this.getEventStartHourDecimal(this.draggedEvent);
+      const newStartHour = hour;
+      const newEndHour = Math.min(21, hour + duration);
+      
+      const newStart = `${dayStr} ${this.formatTimeFromDecimal(newStartHour)}`;
+      const newEnd = `${dayStr} ${this.formatTimeFromDecimal(newEndHour)}`;
+      
+      this.eventDrop.emit({
+        event: this.draggedEvent,
+        newResourceId: resourceId,
+        newStart,
+        newEnd
+      });
+      
+      this.draggedEvent = null;
+    }
+  }
+  
+  // Convert decimal hour to time string (e.g., 8.5 -> "08:30")
+  formatTimeFromDecimal(decimalHour: number): string {
+    const hours = Math.floor(decimalHour);
+    const minutes = Math.round((decimalHour % 1) * 60);
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  }
+  
+  onDragOverHour(event: DragEvent, resourceId: string, hour: number): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+    this.dragOverCell = { resourceId, dayIndex: 0, hour };
+  }
+  
+  isDragOverHour(resourceId: string, hour: number): boolean {
+    return this.dragOverCell?.resourceId === resourceId && this.dragOverCell?.hour === hour;
   }
 
   private lightenColor(color: string, amount: number): string {
@@ -295,7 +531,16 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   }
 
   getResourceLabel(): string {
-    return this.resourceType === 'photo' ? 'ROOM' : 'Names';
+    return this.resourceType === 'photo' ? 'ROOM' : 'RESOURCE';
+  }
+  
+  getEventsForResource(resourceId: string): SchedulerEvent[] {
+    if (this.viewMode !== 'day' || this.days.length === 0) return [];
+    const dayStr = this.days[0].dateStr;
+    return this.events.filter(event => {
+      const eventDate = event.start.split(' ')[0];
+      return event.resourceId === resourceId && eventDate === dayStr;
+    });
   }
 
   getCurrentMonth(): string {

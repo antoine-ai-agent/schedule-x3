@@ -1,17 +1,28 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ResourceSchedulerComponent } from '../../components/resource-scheduler/resource-scheduler.component';
 import { WorkOrderModalComponent, WorkOrderFormData } from '../../components/work-order-modal/work-order-modal.component';
 import { SupabaseService } from '../../services/supabase.service';
 import { Resource, SchedulerEvent, ResourceType } from '../../models/resource.model';
 
 export type ViewMode = 'day' | 'week' | 'month';
+export type LayoutMode = 'calendar' | 'list';
+
+export interface StatusFilter {
+  id: string;
+  name: string;
+  description: string;
+  color: string;
+  enabled: boolean;
+}
 
 @Component({
   selector: 'app-calendar-page',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ResourceSchedulerComponent,
     WorkOrderModalComponent
   ],
@@ -43,8 +54,78 @@ export class CalendarPageComponent implements OnInit {
   isModalOpen = signal<boolean>(false);
   selectedEvent = signal<SchedulerEvent | null>(null);
   modalFormData = signal<Partial<WorkOrderFormData> | undefined>(undefined);
+  
+  // Toolbar state
+  searchQuery = signal<string>('');
+  layoutMode = signal<LayoutMode>('calendar');
+  showViewSettings = signal<boolean>(false);
+  showStatusFilter = signal<boolean>(false);
+  showDatePicker = signal<boolean>(false);
+  
+  // Date range
+  dateRangeStart = signal<Date>(new Date());
+  dateRangeEnd = signal<Date>(new Date());
+  
+  // Status filters
+  statusFilters = signal<StatusFilter[]>([
+    { id: 'new', name: 'New', description: 'Newly Created Booking', color: '#E040FB', enabled: true },
+    { id: 'unconfirmed', name: 'Unconfirmed', description: 'Pending confirmation', color: '#FFC107', enabled: true },
+    { id: 'confirmed_no_resource', name: 'Confirmed without resource', description: 'Awaiting Review', color: '#8BC34A', enabled: true },
+    { id: 'confirmed', name: 'Confirmed', description: 'Confirmed (will sync with Beluga)', color: '#4CAF50', enabled: true },
+    { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2196F3', enabled: true },
+    { id: 'cancelled', name: 'Cancelled', description: 'Booking Cancelled', color: '#9E9E9E', enabled: false }
+  ]);
+  
+  // Computed: active filter count
+  activeFilterCount = computed(() => {
+    return this.statusFilters().filter(f => f.enabled).length;
+  });
+  
+  // Computed: date range label
+  dateRangeLabel = computed(() => {
+    const start = this.dateRangeStart();
+    const end = this.dateRangeEnd();
+    const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+    
+    if (this.viewMode() === 'day') {
+      return start.toLocaleDateString('en-GB', options);
+    }
+    
+    const startStr = start.toLocaleDateString('en-GB', { day: 'numeric' });
+    const endStr = end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return `${startStr} - ${endStr}`;
+  });
+  
+  // Computed: filtered events
+  filteredEvents = computed(() => {
+    const events = this.activeTab() === 'photo' ? this.photoEvents() : this.videoEvents();
+    const query = this.searchQuery().toLowerCase();
+    const enabledStatuses = this.statusFilters().filter(f => f.enabled).map(f => f.id);
+    
+    return events.filter(event => {
+      // Search filter
+      const matchesSearch = !query || 
+        event.title.toLowerCase().includes(query) ||
+        event.workOrderCode?.toLowerCase().includes(query) ||
+        event.description?.toLowerCase().includes(query);
+      
+      // Status filter (map event status to filter id)
+      const statusMap: { [key: string]: string } = {
+        'draft': 'new',
+        'pending': 'unconfirmed',
+        'confirmed': 'confirmed',
+        'cancelled': 'cancelled'
+      };
+      const mappedStatus = statusMap[event.status] || event.status;
+      const matchesStatus = enabledStatuses.includes(mappedStatus) || enabledStatuses.includes(event.status);
+      
+      return matchesSearch && matchesStatus;
+    });
+  });
 
-  constructor(private supabaseService: SupabaseService) {}
+  constructor(private supabaseService: SupabaseService) {
+    this.updateDateRange();
+  }
 
   ngOnInit(): void {
     this.loadData();
@@ -207,6 +288,92 @@ export class CalendarPageComponent implements OnInit {
   }
 
   getCurrentEvents(): SchedulerEvent[] {
-    return this.activeTab() === 'photo' ? this.photoEvents() : this.videoEvents();
+    return this.filteredEvents();
+  }
+  
+  // Toolbar methods
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+  }
+  
+  toggleViewSettings(): void {
+    this.showViewSettings.update(v => !v);
+    this.showStatusFilter.set(false);
+    this.showDatePicker.set(false);
+  }
+  
+  toggleStatusFilter(): void {
+    this.showStatusFilter.update(v => !v);
+    this.showViewSettings.set(false);
+  }
+  
+  toggleDatePicker(): void {
+    this.showDatePicker.update(v => !v);
+    this.showViewSettings.set(false);
+    this.showStatusFilter.set(false);
+  }
+  
+  closeAllDropdowns(): void {
+    this.showViewSettings.set(false);
+    this.showStatusFilter.set(false);
+    this.showDatePicker.set(false);
+  }
+  
+  setLayoutMode(mode: LayoutMode): void {
+    this.layoutMode.set(mode);
+    this.closeAllDropdowns();
+  }
+  
+  toggleStatusFilterItem(statusId: string): void {
+    this.statusFilters.update(filters => 
+      filters.map(f => f.id === statusId ? { ...f, enabled: !f.enabled } : f)
+    );
+  }
+  
+  applyStatusFilters(): void {
+    this.showStatusFilter.set(false);
+  }
+  
+  // Date range methods
+  updateDateRange(): void {
+    const current = this.currentDate();
+    const mode = this.viewMode();
+    
+    if (mode === 'day') {
+      this.dateRangeStart.set(new Date(current));
+      this.dateRangeEnd.set(new Date(current));
+    } else if (mode === 'week') {
+      const start = new Date(current);
+      const day = start.getDay();
+      const diff = start.getDate() - day + (day === 0 ? -6 : 1);
+      start.setDate(diff);
+      
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      
+      this.dateRangeStart.set(start);
+      this.dateRangeEnd.set(end);
+    } else if (mode === 'month') {
+      const start = new Date(current.getFullYear(), current.getMonth(), 1);
+      const end = new Date(current.getFullYear(), current.getMonth() + 1, 0);
+      
+      this.dateRangeStart.set(start);
+      this.dateRangeEnd.set(end);
+    }
+  }
+  
+  onDateRangeChange(startDate: string, endDate: string): void {
+    if (startDate) {
+      this.dateRangeStart.set(new Date(startDate));
+      this.currentDate.set(new Date(startDate));
+    }
+    if (endDate) {
+      this.dateRangeEnd.set(new Date(endDate));
+    }
+    this.showDatePicker.set(false);
+  }
+  
+  formatDateForInput(date: Date): string {
+    return date.toISOString().split('T')[0];
   }
 }

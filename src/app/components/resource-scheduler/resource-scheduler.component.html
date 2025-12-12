@@ -1,4 +1,4 @@
-<div class="resource-scheduler">
+<div class="resource-scheduler" [class.day-view]="viewMode === 'day'">
   <!-- Header with navigation -->
   <div class="scheduler-header">
     <div class="header-left">
@@ -22,91 +22,203 @@
     </div>
   </div>
 
-  <!-- Grid -->
-  <div class="scheduler-grid">
-    <!-- Alert Row -->
-    <div class="grid-row alert-row">
-      <div class="resource-cell alert-label">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-        </svg>
-        Alert
-      </div>
-      @for (day of days; track day.dateStr; let i = $index) {
-        <div class="day-cell alert-cell" [class.has-alert]="day.alert">
-          {{ day.alert || '' }}
-        </div>
-      }
-    </div>
-
-    <!-- Day Headers -->
-    <div class="grid-row header-row">
-      <div class="resource-cell header-label">{{ getResourceLabel() }}</div>
-      @for (day of days; track day.dateStr; let i = $index) {
-        <div 
-          class="day-cell day-header" 
-          [class.today]="day.isToday"
-          [class.clickable]="viewMode !== 'day'"
-          (click)="viewMode !== 'day' && onDayHeaderClick(day)"
-          [title]="viewMode !== 'day' ? 'Click to view this day' : ''"
-        >
-          <span class="day-number">{{ day.dayNumber }}</span>
-          @if (viewMode !== 'day') {
-            <span class="day-expand">|◀▶|</span>
+  <!-- DAY VIEW -->
+  @if (viewMode === 'day') {
+    <div class="day-view-grid">
+      <!-- Hour Headers -->
+      <div class="day-view-header">
+        <div class="resource-cell header-label">{{ getResourceLabel() }}</div>
+        <div class="hours-header">
+          @for (hour of dayViewFullHours; track hour) {
+            <div class="hour-cell-header">{{ formatHourFull(hour) }}</div>
           }
         </div>
-      }
-    </div>
-
-    <!-- Time Headers -->
-    <div class="grid-row time-row">
-      <div class="resource-cell"></div>
-      @for (day of days; track day.dateStr) {
-        <div class="day-cell time-header">
-          <span class="time-start">06</span>
-          <span class="time-end">21</span>
-        </div>
-      }
-    </div>
-
-    <!-- Resource Rows -->
-    @for (resource of resources; track resource.id) {
-      <div class="grid-row resource-row" [class.unassigned]="resource.id === 'unassigned'">
-        <div class="resource-cell resource-name">
-          {{ resource.name }}
-        </div>
-        @for (day of days; track day.dateStr; let dayIndex = $index) {
-          <div 
-            class="day-cell event-cell"
-            [class.drag-over]="isDragOver(resource.id, dayIndex)"
-            (dragover)="onDragOver($event, resource.id, dayIndex)"
-            (dragleave)="onDragLeave($event)"
-            (drop)="onDrop($event, resource.id, dayIndex)"
-          >
-            @for (event of getEventsForCell(resource.id, day.dateStr); track event.id) {
+      </div>
+      
+      <!-- Resource Rows -->
+      @for (resource of resources; track resource.id) {
+        <div class="day-view-row" [class.unassigned]="resource.id.includes('unassigned')">
+          <div class="resource-cell resource-name">{{ resource.name }}</div>
+          <div class="hours-container">
+            <!-- Hour grid lines (30min slots) -->
+            @for (hour of dayViewHours; track hour) {
               <div 
-                class="event-card"
-                [style]="getEventStyle(event)"
+                class="hour-slot"
+                [class.full-hour]="isFullHour(hour)"
+                [class.half-hour]="!isFullHour(hour)"
+                [class.drag-over]="isDragOverHour(resource.id, hour)"
+                (dragover)="onDragOverHour($event, resource.id, hour)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onDropOnHour($event, resource.id, hour)"
+              ></div>
+            }
+            
+            <!-- Events positioned absolutely -->
+            @for (event of getEventsForResource(resource.id); track event.id) {
+              <div 
+                class="day-event-card"
+                [ngStyle]="getEventStyleForDayView(event)"
                 draggable="true"
                 (dragstart)="onDragStart($event, event)"
                 (dragend)="onDragEnd($event)"
                 (click)="onEventClick(event)"
               >
-                <div class="event-title">{{ event.title }}</div>
-                <div class="event-time">{{ getEventTime(event) }}</div>
-                @if (event.assignee) {
-                  <div class="event-assignee">
-                    <span class="assignee-avatar">
-                      {{ event.assignee.charAt(0) }}
-                    </span>
-                    <span class="assignee-name">{{ event.assignee }}</span>
-                  </div>
+                <!-- Left resize handle -->
+                <div 
+                  class="resize-handle resize-left"
+                  (mousedown)="onResizeStart($event, event, 'start')"
+                >
+                  <svg width="8" height="16" viewBox="0 0 8 16" fill="currentColor">
+                    <path d="M6 4L2 8l4 4V4z"/>
+                  </svg>
+                </div>
+                
+                <div class="event-content">
+                  <div class="event-title">{{ event.title }}</div>
+                  <div class="event-time">{{ getEventTime(event) }} - {{ event.end.split(' ')[1] }}</div>
+                </div>
+                
+                <!-- Right resize handle -->
+                <div 
+                  class="resize-handle resize-right"
+                  (mousedown)="onResizeStart($event, event, 'end')"
+                >
+                  <svg width="8" height="16" viewBox="0 0 8 16" fill="currentColor">
+                    <path d="M2 4l4 4-4 4V4z"/>
+                  </svg>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- WEEK/MONTH VIEW -->
+    <div class="scheduler-grid">
+      <!-- Alert Row -->
+      <div class="grid-row alert-row">
+        <div class="resource-cell alert-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          Alert
+        </div>
+        @for (day of days; track day.dateStr; let i = $index) {
+          <div 
+            class="day-cell alert-cell" 
+            [class.has-alert]="dayAlerts[day.dateStr]"
+            [class.editing]="editingAlertDay === day.dateStr"
+          >
+            @if (editingAlertDay === day.dateStr) {
+              <!-- Edit mode -->
+              <div class="alert-edit-container">
+                <input 
+                  type="text" 
+                  class="alert-input"
+                  [(ngModel)]="editingAlertValue"
+                  (keydown)="onAlertInputKeydown($event, day.dateStr)"
+                  placeholder="Entrez une note pour ce jour..."
+                  autofocus
+                />
+                <div class="alert-actions">
+                  <button class="alert-btn save" (click)="saveAlert(day.dateStr)" title="Enregistrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                    </svg>
+                  </button>
+                  <button class="alert-btn cancel" (click)="cancelEditingAlert()" title="Annuler">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <!-- Display mode -->
+              <div class="alert-display" (click)="startEditingAlert(day.dateStr)">
+                @if (dayAlerts[day.dateStr]) {
+                  <span class="alert-text">{{ dayAlerts[day.dateStr] }}</span>
+                  <button class="alert-clear-btn" (click)="clearAlert(day.dateStr); $event.stopPropagation()" title="Supprimer">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                  </button>
+                } @else {
+                  <span class="alert-placeholder">+ Ajouter une note</span>
                 }
               </div>
             }
           </div>
         }
       </div>
-    }
-  </div>
+
+      <!-- Day Headers -->
+      <div class="grid-row header-row">
+        <div class="resource-cell header-label">{{ getResourceLabel() }}</div>
+        @for (day of days; track day.dateStr; let i = $index) {
+          <div 
+            class="day-cell day-header clickable" 
+            [class.today]="day.isToday"
+            (click)="onDayHeaderClick(day)"
+            title="Click to view this day"
+          >
+            <span class="day-number">{{ day.dayNumber }}</span>
+            <span class="day-expand">|◀▶|</span>
+          </div>
+        }
+      </div>
+
+      <!-- Time Headers -->
+      <div class="grid-row time-row">
+        <div class="resource-cell"></div>
+        @for (day of days; track day.dateStr) {
+          <div class="day-cell time-header">
+            <span class="time-start">06</span>
+            <span class="time-end">21</span>
+          </div>
+        }
+      </div>
+
+      <!-- Resource Rows -->
+      @for (resource of resources; track resource.id) {
+        <div class="grid-row resource-row" [class.unassigned]="resource.id.includes('unassigned')">
+          <div class="resource-cell resource-name">
+            {{ resource.name }}
+          </div>
+          @for (day of days; track day.dateStr; let dayIndex = $index) {
+            <div 
+              class="day-cell event-cell"
+              [class.drag-over]="isDragOver(resource.id, dayIndex)"
+              (dragover)="onDragOver($event, resource.id, dayIndex)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event, resource.id, dayIndex)"
+            >
+              @for (event of getEventsForCell(resource.id, day.dateStr); track event.id) {
+                <div 
+                  class="event-card"
+                  [style]="getEventStyle(event)"
+                  draggable="true"
+                  (dragstart)="onDragStart($event, event)"
+                  (dragend)="onDragEnd($event)"
+                  (click)="onEventClick(event)"
+                >
+                  <div class="event-title">{{ event.title }}</div>
+                  <div class="event-time">{{ getEventTime(event) }}</div>
+                  @if (event.assignee) {
+                    <div class="event-assignee">
+                      <span class="assignee-avatar">
+                        {{ event.assignee.charAt(0) }}
+                      </span>
+                      <span class="assignee-name">{{ event.assignee }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

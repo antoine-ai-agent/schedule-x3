@@ -162,15 +162,254 @@
   }
 }
 
-.toolbar-date {
+// Date Range Picker
+.toolbar-date-picker {
+  position: relative;
+  margin-left: auto;
+}
+
+.date-range-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  color: #333;
   
-  .eui-input {
-    width: 160px;
+  &:hover {
+    border-color: #004494;
+    background-color: #f5f5f5;
   }
+  
+  .date-range-label {
+    min-width: 140px;
+    text-align: left;
+  }
+  
+  svg {
+    color: #666;
+  }
+}
+
+.date-picker-dropdown {
+  width: 280px;
+  
+  .date-picker-content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .date-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #666;
+      text-transform: uppercase;
+    }
+    
+    .eui-input {
+      width: 100%;
+    }
+  }
+}
+
+// View Settings
+.toolbar-settings {
+  position: relative;
+}
+
+// Dropdown Menu Base
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1001;
+  min-width: 300px;
+  overflow: hidden;
+}
+
+.dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1c1c1c;
+  }
+  
+  .close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #666;
+    border-radius: 4px;
+    
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+}
+
+.dropdown-content {
+  padding: 16px;
+}
+
+.dropdown-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
+}
+
+// View Settings Dropdown
+.view-settings-dropdown {
+  width: 320px;
+  
+  .dropdown-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: #f5f5f5;
+    margin: 0 -8px;
+    padding: 8px;
+  }
+}
+
+.settings-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  
+  svg {
+    color: #1c1c1c;
+  }
+  
+  span {
+    font-size: 16px;
+    color: #1c1c1c;
+  }
+}
+
+.settings-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .settings-value {
+    font-size: 14px;
+    color: #707070;
+  }
+  
+  svg {
+    color: #707070;
+  }
+}
+
+// Status Filter Dropdown
+.status-filter-dropdown {
+  width: 320px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 8px;
+  margin: 0 -8px;
+  cursor: pointer;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: #f5f5f5;
+  }
+  
+  &.selected {
+    border-color: #004494;
+    background-color: rgba(0, 68, 148, 0.05);
+  }
+}
+
+.status-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  
+  .status-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1c1c1c;
+  }
+  
+  .status-description {
+    font-size: 12px;
+    color: #707070;
+  }
+}
+
+.status-color-indicator {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  
+  &.active {
+    opacity: 1;
+  }
+}
+
+// Dropdown Backdrop
+.dropdown-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+}
+
+// Button sizes
+.btn-sm {
+  padding: 6px 12px !important;
+  font-size: 13px !important;
 }
 
 // Content Area
