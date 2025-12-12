@@ -1,0 +1,350 @@
+@if (isOpen) {
+  <div class="modal-backdrop" (click)="onBackdropClick($event)">
+    <div class="modal-container">
+      <!-- Header -->
+      <div class="modal-header">
+        <div class="header-left">
+          <h2>Work order</h2>
+          <span class="work-order-code">#{{ formData.code || 'NEW' }}</span>
+          <button class="icon-btn" title="Copy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" title="More options">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="1"></circle>
+              <circle cx="19" cy="12" r="1"></circle>
+              <circle cx="5" cy="12" r="1"></circle>
+            </svg>
+          </button>
+        </div>
+        <button class="close-btn" (click)="onClose()" title="Close">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="modal-content">
+        <!-- Left Column -->
+        <div class="column-left">
+          <!-- Status & Genre Row -->
+          <div class="form-row">
+            <div class="form-group" style="width: 200px;">
+              <label>Status</label>
+              <div class="status-select">
+                <span class="status-indicator" [style.background-color]="getStatusColor(formData.status)"></span>
+                <select [(ngModel)]="formData.status" class="form-control">
+                  @for (status of statusOptions; track status.id) {
+                    <option [value]="status.id">{{ status.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="form-group flex-1">
+              <label>Genre <span class="required">*</span></label>
+              <select [(ngModel)]="formData.genre" class="form-control">
+                <option value="">Select genre...</option>
+                @for (genre of genreOptions; track genre) {
+                  <option [value]="genre">{{ genre }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Client Row -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Client <span class="required">*</span></label>
+              <div class="input-with-icon">
+                <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <input type="text" [(ngModel)]="formData.clientName" class="form-control" placeholder="EBS News (Default)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Title Row -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Title <span class="required">*</span></label>
+              <div class="input-with-icon">
+                <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <input type="text" [(ngModel)]="formData.title" class="form-control" 
+                       placeholder="Participation of Henna Virkkunen, Executive Vice-President...">
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Description <span class="char-count">{{ formData.description.length }}/232</span></label>
+              <textarea [(ngModel)]="formData.description" class="form-control textarea-sm" rows="3"
+                        placeholder="Standing alongside Commissioner Henna Virkkunen during the Invent event..."></textarea>
+            </div>
+          </div>
+
+          <!-- Comment -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Comment <span class="char-count">{{ formData.comment.length }}/4000</span></label>
+              <textarea [(ngModel)]="formData.comment" class="form-control" rows="4"
+                        placeholder="1. You arrive at Brussels Airport at 08:45 and report to Room 4554..."></textarea>
+            </div>
+          </div>
+
+          <!-- P-Number Section -->
+          <div class="form-section">
+            <div class="section-header">
+              <label>P-Number</label>
+              <div class="section-actions">
+                <button class="btn btn-outline" (click)="linkToPNumber(0)" [disabled]="formData.pNumbers.length === 0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                  </svg>
+                  Linked to P-N
+                </button>
+                <button class="btn btn-primary" (click)="addPNumber()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  P-Number
+                </button>
+              </div>
+            </div>
+            
+            <div class="pnumber-list">
+              @for (pn of formData.pNumbers; track $index; let i = $index) {
+                <div class="pnumber-item">
+                  <div class="pnumber-code">
+                    <input type="text" [(ngModel)]="pn.code" class="form-control form-control-sm" placeholder="P-067889">
+                  </div>
+                  <div class="pnumber-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    </svg>
+                    <input type="text" [(ngModel)]="pn.title" class="form-control form-control-sm" 
+                           placeholder="Lorem ipsum dolor sit amet...">
+                  </div>
+                  <div class="pnumber-actions">
+                    <button class="icon-btn-sm" title="Edit">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>
+                    <button class="icon-btn-sm danger" (click)="removePNumber(i)" title="Delete">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              }
+              @if (formData.pNumbers.length === 0) {
+                <div class="empty-state">
+                  <p>No P-Numbers linked. Click "+ P-Number" to add one.</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="column-right">
+          <!-- Date Range -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>From</label>
+              <input type="datetime-local" [(ngModel)]="formData.startAt" class="form-control">
+            </div>
+            <div class="form-group flex-1">
+              <label>To</label>
+              <input type="datetime-local" [(ngModel)]="formData.endAt" class="form-control">
+            </div>
+          </div>
+
+          <!-- Commissioner -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Commissioner <span class="required">*</span></label>
+              <div class="input-with-icon">
+                <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <input type="text" [(ngModel)]="formData.commissionerName" class="form-control" placeholder="D. Suica, Mediterranean">
+              </div>
+            </div>
+          </div>
+
+          <!-- Internal Notes -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Internal Notes <span class="char-count">{{ formData.internalNotes.length }}/4000</span></label>
+              <textarea [(ngModel)]="formData.internalNotes" class="form-control" rows="2"
+                        placeholder="Notify Henna Virkkunen's cabinet attaché to communicate the speech..."></textarea>
+            </div>
+          </div>
+
+          <!-- Attached Files -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Attached Files</label>
+              <div class="file-input">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                </svg>
+                <input type="text" class="form-control" placeholder="Write notes here manually">
+              </div>
+              <button class="btn btn-outline btn-sm mt-2">Choose file</button>
+            </div>
+          </div>
+
+          <!-- Resources Section -->
+          <div class="form-section collapsible">
+            <div class="section-header clickable" (click)="setSection(activeSection === 'resources' ? 'details' : 'resources')">
+              <div class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Resources</span>
+              </div>
+              <svg class="chevron" [class.rotated]="activeSection === 'resources'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            
+            @if (activeSection === 'resources') {
+              <div class="section-content">
+                <table class="resource-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Role</th>
+                      <th>Start</th>
+                      <th>End</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (assignment of formData.staffAssignments; track $index; let i = $index) {
+                      <tr>
+                        <td>
+                          <div class="staff-chip" [class.main]="assignment.isMain">
+                            <span class="staff-name">{{ assignment.staffName || 'Select staff...' }}</span>
+                            @if (assignment.isMain) {
+                              <button class="chip-remove" (click)="removeStaffAssignment(i)">×</button>
+                            }
+                          </div>
+                        </td>
+                        <td>
+                          <div class="role-display">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="12" cy="12" r="10"></circle>
+                            </svg>
+                            {{ assignment.roleName }}
+                          </div>
+                        </td>
+                        <td>{{ assignment.startAt | date:'HH:mm' }}</td>
+                        <td>{{ assignment.endAt | date:'HH:mm' }}</td>
+                        <td>
+                          <button class="icon-btn-sm danger" (click)="removeStaffAssignment(i)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <polyline points="3 6 5 6 21 6"></polyline>
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                    <tr class="add-row">
+                      <td colspan="5">
+                        <input type="text" class="form-control form-control-sm" 
+                               placeholder="Type a Name or Role to assign resources"
+                               (focus)="addStaffAssignment()">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+
+          <!-- Locations & Services Section -->
+          <div class="form-section collapsible">
+            <div class="section-header clickable" (click)="setSection(activeSection === 'locations' ? 'details' : 'locations')">
+              <div class="section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Locations & Services</span>
+              </div>
+              <svg class="chevron" [class.rotated]="activeSection === 'locations'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            
+            @if (activeSection === 'locations') {
+              <div class="section-content">
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label>Rooms</label>
+                    <div class="input-with-icon">
+                      <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                      </svg>
+                      <input type="text" [(ngModel)]="formData.roomName" class="form-control" placeholder="Photo">
+                    </div>
+                  </div>
+                  <div class="form-group flex-1">
+                    <label>Locations <span class="required">*</span></label>
+                    <div class="input-with-icon">
+                      <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                      </svg>
+                      <input type="text" [(ngModel)]="formData.locationName" class="form-control" 
+                             placeholder="Centre Culturel Brugel - Rue des Cerisiers 123, I...">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button class="btn btn-text" (click)="onClose()">Cancel</button>
+        <button class="btn btn-primary" (click)="onSave()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+}

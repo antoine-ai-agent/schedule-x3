@@ -1,0 +1,220 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+// Header styles (eUI-like)
+.eui-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 16px;
+  background-color: #004494;
+  color: white;
+  flex-shrink: 0;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+
+  &__logo-icon {
+    color: #00d4aa;
+    font-weight: 700;
+  }
+
+  &__logo-star {
+    color: #ffd617;
+    font-size: 16px;
+    margin: 0 2px;
+  }
+
+  &__logo-text {
+    color: white;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  &__user-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+  }
+
+  &__user-name {
+    font-weight: 500;
+  }
+
+  &__user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: #0e47cb;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__icon-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 40px;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    background-color: #dc3545;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  &__lang {
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+// Layout
+.eui-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+// Sidebar styles
+.eui-sidebar {
+  width: 200px;
+  background-color: #f8f9fa;
+  border-right: 1px solid #e0e0e0;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.eui-nav {
+  padding: 8px 0;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba(0, 68, 148, 0.05);
+    }
+
+    &--active {
+      background-color: rgba(0, 68, 148, 0.1);
+      color: #004494;
+      font-weight: 500;
+      border-left: 3px solid #004494;
+      padding-left: 13px;
+    }
+
+    &--expandable {
+      .eui-nav__chevron {
+        margin-left: auto;
+      }
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Main content
+.eui-main {
+  flex: 1;
+  overflow: auto;
+  background-color: #ffffff;
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .eui-sidebar {
+    position: fixed;
+    left: -200px;
+    top: 56px;
+    height: calc(100vh - 56px);
+    z-index: 100;
+    transition: left 0.3s ease;
+
+    &.open {
+      left: 0;
+    }
+  }
+
+  .eui-header__user-label,
+  .eui-header__user-name {
+    display: none;
+  }
+}

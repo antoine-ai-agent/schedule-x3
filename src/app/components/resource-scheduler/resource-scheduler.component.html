@@ -1,0 +1,112 @@
+<div class="resource-scheduler">
+  <!-- Header with navigation -->
+  <div class="scheduler-header">
+    <div class="header-left">
+      <svg class="calendar-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+      </svg>
+      <span class="current-month">{{ getCurrentMonth() }}</span>
+    </div>
+    <div class="header-nav">
+      <button class="nav-btn" (click)="previousPeriod()" aria-label="Previous period">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+        </svg>
+      </button>
+      <span class="week-label">{{ weekRange.label }}</span>
+      <button class="nav-btn" (click)="nextPeriod()" aria-label="Next period">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Grid -->
+  <div class="scheduler-grid">
+    <!-- Alert Row -->
+    <div class="grid-row alert-row">
+      <div class="resource-cell alert-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        Alert
+      </div>
+      @for (day of days; track day.dateStr; let i = $index) {
+        <div class="day-cell alert-cell" [class.has-alert]="day.alert">
+          {{ day.alert || '' }}
+        </div>
+      }
+    </div>
+
+    <!-- Day Headers -->
+    <div class="grid-row header-row">
+      <div class="resource-cell header-label">{{ getResourceLabel() }}</div>
+      @for (day of days; track day.dateStr; let i = $index) {
+        <div 
+          class="day-cell day-header" 
+          [class.today]="day.isToday"
+          [class.clickable]="viewMode !== 'day'"
+          (click)="viewMode !== 'day' && onDayHeaderClick(day)"
+          [title]="viewMode !== 'day' ? 'Click to view this day' : ''"
+        >
+          <span class="day-number">{{ day.dayNumber }}</span>
+          @if (viewMode !== 'day') {
+            <span class="day-expand">|◀▶|</span>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Time Headers -->
+    <div class="grid-row time-row">
+      <div class="resource-cell"></div>
+      @for (day of days; track day.dateStr) {
+        <div class="day-cell time-header">
+          <span class="time-start">06</span>
+          <span class="time-end">21</span>
+        </div>
+      }
+    </div>
+
+    <!-- Resource Rows -->
+    @for (resource of resources; track resource.id) {
+      <div class="grid-row resource-row" [class.unassigned]="resource.id === 'unassigned'">
+        <div class="resource-cell resource-name">
+          {{ resource.name }}
+        </div>
+        @for (day of days; track day.dateStr; let dayIndex = $index) {
+          <div 
+            class="day-cell event-cell"
+            [class.drag-over]="isDragOver(resource.id, dayIndex)"
+            (dragover)="onDragOver($event, resource.id, dayIndex)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event, resource.id, dayIndex)"
+          >
+            @for (event of getEventsForCell(resource.id, day.dateStr); track event.id) {
+              <div 
+                class="event-card"
+                [style]="getEventStyle(event)"
+                draggable="true"
+                (dragstart)="onDragStart($event, event)"
+                (dragend)="onDragEnd($event)"
+                (click)="onEventClick(event)"
+              >
+                <div class="event-title">{{ event.title }}</div>
+                <div class="event-time">{{ getEventTime(event) }}</div>
+                @if (event.assignee) {
+                  <div class="event-assignee">
+                    <span class="assignee-avatar">
+                      {{ event.assignee.charAt(0) }}
+                    </span>
+                    <span class="assignee-name">{{ event.assignee }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

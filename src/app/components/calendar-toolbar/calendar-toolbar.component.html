@@ -1,0 +1,172 @@
+<div class="calendar-toolbar">
+  <!-- Search -->
+  <div class="toolbar-search">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+    </svg>
+    <input 
+      type="text" 
+      class="eui-input search-input"
+      placeholder="Search..."
+      [value]="filters.searchTerm"
+      (input)="onSearchChange($any($event.target).value)"
+    />
+  </div>
+
+  <!-- View Selector -->
+  <select 
+    class="eui-select view-select"
+    [value]="filters.selectedView"
+    (change)="onViewChange($any($event.target).value)"
+  >
+    @for (option of viewOptions; track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+
+  <!-- Date Range -->
+  <div class="date-range">
+    <input 
+      type="date" 
+      class="eui-input date-input"
+      [value]="formatDateForInput(filters.dateRange.start)"
+      (change)="onDateRangeChange('start', $any($event.target).value)"
+    />
+    <span class="date-separator">-</span>
+    <input 
+      type="date" 
+      class="eui-input date-input"
+      [value]="formatDateForInput(filters.dateRange.end)"
+      (change)="onDateRangeChange('end', $any($event.target).value)"
+    />
+    <button class="eui-icon-button calendar-btn" aria-label="Open calendar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Overflow Menu (3 dots) -->
+  <div class="overflow-menu-container">
+    <button 
+      class="eui-icon-button overflow-btn"
+      [class.active]="showOverflowMenu"
+      (click)="toggleOverflowMenu()"
+      aria-label="More options"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+      </svg>
+      @if (getActiveFiltersCount() > 0) {
+        <span class="filter-badge">{{ getActiveFiltersCount() }}</span>
+      }
+    </button>
+
+    @if (showOverflowMenu) {
+      <div class="overflow-menu eui-dropdown-menu" (click)="$event.stopPropagation()">
+        <!-- Status Filter -->
+        <div class="menu-section">
+          <div class="menu-section-title">Status</div>
+          @for (status of statusOptions; track status) {
+            <label class="eui-checkbox eui-dropdown-item">
+              <input 
+                type="checkbox" 
+                [checked]="isStatusSelected(status)"
+                (change)="onStatusToggle(status)"
+              />
+              <span class="status-label">
+                <span class="eui-chip" [ngClass]="'eui-chip--' + status">{{ status }}</span>
+              </span>
+            </label>
+          }
+        </div>
+
+        <div class="eui-dropdown-divider"></div>
+
+        <!-- Sort Order -->
+        <div class="menu-section">
+          <div class="menu-section-title">Sort by</div>
+          @for (option of sortOptions; track option.value) {
+            <div 
+              class="eui-dropdown-item"
+              [class.active]="filters.sortOrder === option.value"
+              (click)="onSortChange(option.value)"
+            >
+              @if (filters.sortOrder === option.value) {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              }
+              <span>{{ option.label }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="eui-dropdown-divider"></div>
+
+        <!-- Layout Toggle -->
+        <div class="menu-section">
+          <div class="menu-section-title">View</div>
+          <div 
+            class="eui-dropdown-item"
+            [class.active]="filters.layoutMode === 'calendar'"
+            (click)="onLayoutChange('calendar')"
+          >
+            @if (filters.layoutMode === 'calendar') {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+            }
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+            </svg>
+            <span>Calendar view</span>
+          </div>
+          <div 
+            class="eui-dropdown-item"
+            [class.active]="filters.layoutMode === 'list'"
+            (click)="onLayoutChange('list')"
+          >
+            @if (filters.layoutMode === 'list') {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+            }
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
+            </svg>
+            <span>List view</span>
+          </div>
+        </div>
+
+        <div class="eui-dropdown-divider"></div>
+
+        <!-- Clear Filters -->
+        <button class="eui-button eui-button--text clear-btn" (click)="onClearFilters()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          </svg>
+          Clear filters
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Active Filters Display -->
+@if (filters.dateRange.start || filters.dateRange.end || filters.selectedStatuses.length > 0) {
+  <div class="active-filters">
+    @if (filters.dateRange.start || filters.dateRange.end) {
+      <span class="filter-chip">
+        Date: {{ formatDateForInput(filters.dateRange.start) || '...' }} to {{ formatDateForInput(filters.dateRange.end) || '...' }}
+        <button class="chip-remove" (click)="filtersChange.emit({ dateRange: { start: null, end: null } })">×</button>
+      </span>
+    }
+    @if (filters.selectedStatuses.length > 0 && filters.selectedStatuses.length < statusOptions.length) {
+      <span class="filter-chip">
+        Status: {{ filters.selectedStatuses.join(', ') }}
+        <button class="chip-remove" (click)="filtersChange.emit({ selectedStatuses: [] })">×</button>
+      </span>
+    }
+  </div>
+}

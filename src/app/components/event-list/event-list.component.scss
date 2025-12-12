@@ -1,0 +1,194 @@
+.event-list {
+  padding: 16px;
+}
+
+// Empty State
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  color: #666;
+  text-align: center;
+
+  svg {
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  span {
+    font-size: 14px;
+  }
+}
+
+// Date Groups
+.date-group {
+  margin-bottom: 24px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #004494;
+}
+
+.date-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #004494;
+}
+
+.event-count {
+  font-size: 12px;
+  color: #666;
+}
+
+// Events Container
+.events-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// Event Card
+.event-card {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.event-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 80px;
+  padding-right: 16px;
+  border-right: 2px solid #e0e0e0;
+  font-size: 13px;
+
+  .time-start {
+    font-weight: 600;
+    color: #333;
+  }
+
+  .time-separator {
+    color: #999;
+    font-size: 11px;
+  }
+
+  .time-end {
+    color: #666;
+  }
+
+  .duration {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #999;
+  }
+}
+
+.event-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.event-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.event-description {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.event-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #666;
+
+  svg {
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+}
+
+.event-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  .event-card:hover & {
+    opacity: 1;
+  }
+
+  .eui-icon-button {
+    width: 32px;
+    height: 32px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 600px) {
+  .event-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .event-time {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .event-actions {
+    flex-direction: row;
+    opacity: 1;
+  }
+}

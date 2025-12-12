@@ -1,0 +1,193 @@
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  flex-wrap: wrap;
+}
+
+// Search
+.toolbar-search {
+  position: relative;
+  flex: 0 1 200px;
+  min-width: 150px;
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding-left: 36px;
+  }
+}
+
+// View Select
+.view-select {
+  min-width: 100px;
+}
+
+// Date Range
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .date-input {
+    width: 140px;
+  }
+
+  .date-separator {
+    color: #666;
+  }
+
+  .calendar-btn {
+    flex-shrink: 0;
+  }
+}
+
+// Overflow Menu
+.overflow-menu-container {
+  position: relative;
+  margin-left: auto;
+}
+
+.overflow-btn {
+  position: relative;
+
+  &.active {
+    background-color: rgba(0, 68, 148, 0.1);
+    border-color: #004494;
+  }
+}
+
+.filter-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background-color: #004494;
+  color: white;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.overflow-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 240px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.menu-section {
+  padding: 4px 0;
+
+  &-title {
+    padding: 8px 16px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #666;
+    letter-spacing: 0.5px;
+  }
+}
+
+.status-label {
+  text-transform: capitalize;
+}
+
+.clear-btn {
+  width: 100%;
+  justify-content: center;
+  margin: 8px 0;
+  gap: 8px;
+}
+
+// Active Filters
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 12px;
+  background-color: rgba(0, 68, 148, 0.1);
+  border-radius: 16px;
+  font-size: 12px;
+  color: #004494;
+
+  .chip-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    color: #004494;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 50%;
+
+    &:hover {
+      background-color: rgba(0, 68, 148, 0.2);
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .calendar-toolbar {
+    gap: 8px;
+  }
+
+  .toolbar-search {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  .date-range {
+    flex-wrap: wrap;
+
+    .date-input {
+      width: 120px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .view-select {
+    flex: 1;
+  }
+
+  .date-range {
+    flex: 1 1 100%;
+
+    .date-input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
