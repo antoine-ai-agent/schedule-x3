@@ -31,7 +31,7 @@ export interface SchedulerEvent {
   assigneeAvatar?: string;
   description?: string;
   color?: string;
-  workOrderId?: number;
+  workOrderId?: string; // UUID string
   workOrderCode?: string;
   client?: string;
 }

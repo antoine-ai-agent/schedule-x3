@@ -351,7 +351,7 @@ export class CalendarPageComponent implements OnInit {
     }
   }
   
-  async onModalDelete(workOrderId: number): Promise<void> {
+  async onModalDelete(workOrderId: string): Promise<void> {
     console.log('Deleting work order:', workOrderId);
     
     // Close modal immediately

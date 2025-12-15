@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { EventStatus, STATUS_CONFIG } from '../../models/resource.model';
 
 export interface WorkOrderFormData {
-  id?: number;
+  id?: string; // UUID
   code: string;
   status: EventStatus;
   genre: string;
@@ -63,7 +63,7 @@ export interface SelectOption {
 })
 export class WorkOrderModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
-  @Input() workOrderId?: number;
+  @Input() workOrderId?: string; // UUID
   @Input() initialData?: Partial<WorkOrderFormData>;
   
   // Dropdown options
@@ -76,7 +76,7 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<WorkOrderFormData>();
-  @Output() delete = new EventEmitter<number>();
+  @Output() delete = new EventEmitter<string>();
 
   formData: WorkOrderFormData = this.getEmptyForm();
   
