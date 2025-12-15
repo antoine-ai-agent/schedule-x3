@@ -6,7 +6,7 @@ import { WorkOrderModalComponent, WorkOrderFormData } from '../../components/wor
 import { SupabaseService } from '../../services/supabase.service';
 import { Resource, SchedulerEvent, ResourceType } from '../../models/resource.model';
 
-export type ViewMode = 'day' | 'week' | 'month';
+export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month';
 export type LayoutMode = 'calendar' | 'list';
 
 export interface StatusFilter {
@@ -466,6 +466,17 @@ export class CalendarPageComponent implements OnInit {
       const end = new Date(start);
       end.setDate(start.getDate() + 6);
       
+      this.dateRangeStart.set(start);
+      this.dateRangeEnd.set(end);
+    } else if (mode === 'bi-weekly') {
+      const start = new Date(current);
+      const day = start.getDay();
+      const diff = start.getDate() - day + (day === 0 ? -6 : 1);
+      start.setDate(diff);
+
+      const end = new Date(start);
+      end.setDate(start.getDate() + 13);
+
       this.dateRangeStart.set(start);
       this.dateRangeEnd.set(end);
     } else if (mode === 'month') {

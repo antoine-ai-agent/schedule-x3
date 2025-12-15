@@ -27,6 +27,7 @@ export class CalendarToolbarComponent {
   readonly viewOptions: { value: ViewMode; label: string }[] = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Weekly' },
+    { value: 'bi-weekly', label: 'Bi-weekly' },
     { value: 'month', label: 'Month' }
   ];
 

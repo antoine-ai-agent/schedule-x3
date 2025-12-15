@@ -10,7 +10,7 @@ export interface CalendarEvent {
   location?: string;
 }
 
-export type ViewMode = 'day' | 'week' | 'month';
+export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month';
 export type SortOrder = 'newest' | 'oldest';
 export type LayoutMode = 'calendar' | 'list';
 

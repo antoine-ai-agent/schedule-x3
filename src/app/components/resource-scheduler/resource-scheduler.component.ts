@@ -1,9 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Resource, SchedulerEvent, DayColumn, WeekRange, ResourceType } from '../../models/resource.model';
+import { Resource, SchedulerEvent, DayColumn, WeekRange, ResourceType, STATUS_CONFIG, EventStatus } from '../../models/resource.model';
 
-export type ViewMode = 'day' | 'week' | 'month';
+export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month';
 
 @Component({
   selector: 'app-resource-scheduler',
@@ -32,6 +32,8 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
 
   days: DayColumn[] = [];
   weekRange: WeekRange = { start: new Date(), end: new Date(), label: '' };
+
+  monthDays: Array<DayColumn & { inMonth: boolean }> = [];
   
   // Hours for day view (7am to 9pm) - each slot is 30 minutes
   dayViewHours: number[] = [
@@ -93,20 +95,50 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
         alert: this.dayAlerts[this.formatDateStr(date)]
       }];
     } else if (this.viewMode === 'month') {
-      // Month view: show all days of the month
-      const firstDay = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
-      const lastDay = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
-      
+      const firstDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
+      const lastDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
+      const gridStart = this.getWeekStart(firstDayOfMonth);
+
       this.weekRange = {
-        start: firstDay,
-        end: lastDay,
+        start: firstDayOfMonth,
+        end: lastDayOfMonth,
         label: this.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
       };
 
+      this.monthDays = [];
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(gridStart);
+        date.setDate(gridStart.getDate() + i);
+        const dateStr = this.formatDateStr(date);
+
+        this.monthDays.push({
+          date,
+          dateStr,
+          dayName: date.toLocaleDateString('en-GB', { weekday: 'short' }),
+          dayNumber: date.getDate(),
+          isToday: date.getTime() === today.getTime(),
+          alert: this.dayAlerts[dateStr],
+          inMonth: date.getMonth() === this.currentDate.getMonth()
+        });
+      }
+
       this.days = [];
-      const daysInMonth = lastDay.getDate();
-      for (let i = 1; i <= daysInMonth; i++) {
-        const date = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), i);
+    } else if (this.viewMode === 'bi-weekly') {
+      const start = this.getWeekStart(this.currentDate);
+      const end = new Date(start);
+      end.setDate(end.getDate() + 13);
+
+      this.weekRange = {
+        start,
+        end,
+        label: this.formatRangeLabel(start, end)
+      };
+
+      this.days = [];
+      for (let i = 0; i < 14; i++) {
+        const date = new Date(start);
+        date.setDate(date.getDate() + i);
+
         this.days.push({
           date,
           dateStr: this.formatDateStr(date),
@@ -116,6 +148,8 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
           alert: this.dayAlerts[this.formatDateStr(date)]
         });
       }
+
+      this.monthDays = [];
     } else {
       // Week view (default): show 7 days
       const start = this.getWeekStart(this.currentDate);
@@ -220,6 +254,25 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     const month = start.toLocaleDateString('en-GB', { month: 'short' });
     const year = start.getFullYear();
     return `${startDay} - ${endDay} ${month} ${year}`;
+  }
+
+  private formatRangeLabel(start: Date, end: Date): string {
+    const startDay = start.getDate();
+    const endDay = end.getDate();
+    const startMonth = start.toLocaleDateString('en-GB', { month: 'short' });
+    const endMonth = end.toLocaleDateString('en-GB', { month: 'short' });
+    const startYear = start.getFullYear();
+    const endYear = end.getFullYear();
+
+    if (startYear === endYear && startMonth === endMonth) {
+      return `${startDay} - ${endDay} ${startMonth} ${startYear}`;
+    }
+
+    if (startYear === endYear) {
+      return `${startDay} ${startMonth} - ${endDay} ${endMonth} ${startYear}`;
+    }
+
+    return `${startDay} ${startMonth} ${startYear} - ${endDay} ${endMonth} ${endYear}`;
   }
 
   private formatDateStr(date: Date): string {
@@ -452,6 +505,8 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
       newDate.setDate(newDate.getDate() - 1);
     } else if (this.viewMode === 'month') {
       newDate.setMonth(newDate.getMonth() - 1);
+    } else if (this.viewMode === 'bi-weekly') {
+      newDate.setDate(newDate.getDate() - 14);
     } else {
       newDate.setDate(newDate.getDate() - 7);
     }
@@ -466,6 +521,8 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
       newDate.setDate(newDate.getDate() + 1);
     } else if (this.viewMode === 'month') {
       newDate.setMonth(newDate.getMonth() + 1);
+    } else if (this.viewMode === 'bi-weekly') {
+      newDate.setDate(newDate.getDate() + 14);
     } else {
       newDate.setDate(newDate.getDate() + 7);
     }
@@ -645,5 +702,35 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
 
   getCurrentMonth(): string {
     return this.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  }
+
+  getMonthWeeks(): Array<Array<DayColumn & { inMonth: boolean }>> {
+    if (this.monthDays.length === 0) return [];
+    const weeks: Array<Array<DayColumn & { inMonth: boolean }>> = [];
+    for (let i = 0; i < this.monthDays.length; i += 7) {
+      weeks.push(this.monthDays.slice(i, i + 7));
+    }
+    return weeks;
+  }
+
+  getStatusSegmentsForDay(dayStr: string): Array<{ status: EventStatus; color: string }> {
+    const events = this.events.filter(e => (e.start.split(' ')[0] === dayStr));
+    const statusOrder: EventStatus[] = [
+      'new',
+      'unconfirmed',
+      'confirmed_without_resource',
+      'confirmed',
+      'completed',
+      'cancelled'
+    ];
+    const orderIndex = new Map<EventStatus, number>(statusOrder.map((s, i) => [s, i]));
+
+    const segments: Array<{ status: EventStatus; color: string }> = events
+      .map(e => e.status)
+      .filter((s): s is EventStatus => Boolean(s))
+      .sort((a, b) => (orderIndex.get(a) ?? 999) - (orderIndex.get(b) ?? 999))
+      .map(status => ({ status, color: STATUS_CONFIG[status]?.color || '#BDBDBD' }));
+
+    return segments.slice(0, 24);
   }
 }

@@ -95,8 +95,44 @@
         </div>
       }
     </div>
+  } @else if (viewMode === 'month') {
+    <div class="month-view">
+      <div class="month-weekdays">
+        <div class="month-weekday">Mon</div>
+        <div class="month-weekday">Tue</div>
+        <div class="month-weekday">Wed</div>
+        <div class="month-weekday">Thu</div>
+        <div class="month-weekday">Fri</div>
+        <div class="month-weekday">Sat</div>
+        <div class="month-weekday">Sun</div>
+      </div>
+
+      <div class="month-grid">
+        @for (week of getMonthWeeks(); track $index) {
+          <div class="month-week">
+            @for (day of week; track day.dateStr) {
+              <div
+                class="month-day"
+                [class.outside-month]="!day.inMonth"
+                [class.today]="day.isToday"
+                (click)="onDayHeaderClick(day)"
+              >
+                <div class="month-day-header">
+                  <span class="month-day-number">{{ day.dayNumber }}</span>
+                </div>
+                <div class="dna-strip" [attr.data-count]="getStatusSegmentsForDay(day.dateStr).length">
+                  @for (segment of getStatusSegmentsForDay(day.dateStr); track $index) {
+                    <span class="dna-segment" [style.backgroundColor]="segment.color"></span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
   } @else {
-    <!-- WEEK/MONTH VIEW -->
+    <!-- WEEK / BI-WEEKLY VIEW -->
     <div class="scheduler-grid">
       <!-- Alert Row -->
       <div class="grid-row alert-row">
