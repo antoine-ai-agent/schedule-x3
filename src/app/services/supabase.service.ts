@@ -50,7 +50,7 @@ export class SupabaseService {
   async getWorkOrders(resourceType?: string): Promise<SchedulerEvent[]> {
     let query = this.supabase
       .from('work_orders')
-      .select('*, work_order_translations(title, short_title)');
+      .select('*, work_order_translations(title, short_title, description)');
 
     if (resourceType) {
       if (resourceType === 'video') {
@@ -77,10 +77,13 @@ export class SupabaseService {
     startAt: string;
     endAt: string;
     mainResourceId?: string;
-    mainResourceType?: string;
+    mainResourceType: string;
     clientName?: string;
   }): Promise<SchedulerEvent | null> {
     const code = 'WO-' + Date.now();
+    const title = formData.title || 'New Event';
+    
+    console.log('Creating work order with type:', formData.mainResourceType);
     
     const { data: workOrder, error: woError } = await this.supabase
       .from('work_orders')
@@ -90,7 +93,7 @@ export class SupabaseService {
         start_at: formData.startAt.replace(' ', 'T') + ':00',
         end_at: formData.endAt.replace(' ', 'T') + ':00',
         main_resource_id: formData.mainResourceId || null,
-        main_resource_type: formData.mainResourceType || 'photo',
+        main_resource_type: formData.mainResourceType,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       })
@@ -102,20 +105,23 @@ export class SupabaseService {
       return null;
     }
 
-    if (formData.title) {
-      await this.supabase
-        .from('work_order_translations')
-        .insert({
-          work_order_id: workOrder.id,
-          language: 'en',
-          title: formData.title,
-          short_title: formData.title.substring(0, 50),
-          description: formData.description || ''
-        });
+    // Always create translation
+    const { error: transError } = await this.supabase
+      .from('work_order_translations')
+      .insert({
+        work_order_id: workOrder.id,
+        language: 'en',
+        title: title,
+        short_title: title.substring(0, 50),
+        description: formData.description || ''
+      });
+
+    if (transError) {
+      console.error('Error creating translation:', transError);
     }
 
     console.log('Work order created:', workOrder);
-    return this.workOrderToSchedulerEvent({ ...workOrder, work_order_translations: [{ title: formData.title }] });
+    return this.workOrderToSchedulerEvent({ ...workOrder, work_order_translations: [{ title }] });
   }
 
   async updateWorkOrderFromForm(workOrderId: number, formData: {
@@ -126,18 +132,45 @@ export class SupabaseService {
     endAt?: string;
     mainResourceId?: string;
   }): Promise<SchedulerEvent | null> {
+    // 1. Update or create translation FIRST using upsert
+    const title = formData.title || 'Untitled Event';
+    const { error: transError } = await this.supabase
+      .from('work_order_translations')
+      .upsert({
+        work_order_id: workOrderId,
+        language: 'en',
+        title: title,
+        short_title: title.substring(0, 50),
+        description: formData.description || ''
+      }, { onConflict: 'work_order_id,language' });
+
+    if (transError) {
+      console.error('Error upserting translation:', transError);
+    } else {
+      console.log('Translation upserted for work order:', workOrderId, 'title:', title);
+    }
+
+    // 2. Update work order
     const updateData: any = { updated_at: new Date().toISOString() };
     
     if (formData.status) updateData.status = this.reverseMapStatus(formData.status);
-    if (formData.startAt) updateData.start_at = formData.startAt.replace('T', 'T') + ':00';
-    if (formData.endAt) updateData.end_at = formData.endAt.replace('T', 'T') + ':00';
+    if (formData.startAt) {
+      const startAt = formData.startAt.includes('T') ? formData.startAt : formData.startAt.replace(' ', 'T');
+      updateData.start_at = startAt + ':00';
+    }
+    if (formData.endAt) {
+      const endAt = formData.endAt.includes('T') ? formData.endAt : formData.endAt.replace(' ', 'T');
+      updateData.end_at = endAt + ':00';
+    }
     if (formData.mainResourceId) updateData.main_resource_id = formData.mainResourceId;
+
+    console.log('Updating work order:', workOrderId, 'with:', updateData);
 
     const { data, error } = await this.supabase
       .from('work_orders')
       .update(updateData)
       .eq('id', workOrderId)
-      .select('*, work_order_translations(title, short_title)')
+      .select('*, work_order_translations(title, short_title, description)')
       .single();
 
     if (error) {
@@ -145,19 +178,8 @@ export class SupabaseService {
       return null;
     }
 
-    if (formData.title) {
-      await this.supabase
-        .from('work_order_translations')
-        .update({
-          title: formData.title,
-          short_title: formData.title.substring(0, 50),
-          description: formData.description || ''
-        })
-        .eq('work_order_id', workOrderId);
-    }
-
     console.log('Work order updated:', data);
-    return this.workOrderToSchedulerEvent({ ...data, work_order_translations: [{ title: formData.title || data.work_order_translations?.[0]?.title }] });
+    return this.workOrderToSchedulerEvent(data);
   }
 
   async deleteWorkOrder(workOrderId: number): Promise<boolean> {

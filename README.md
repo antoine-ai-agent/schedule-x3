@@ -74,13 +74,17 @@ The application includes 25 mock events spread across 4 weeks with various statu
 - Pending
 - Confirmed
 - Cancelled
+- Both Calendar and List views use the same filtered event list.
 
-## Filter Logic
 
-Events are filtered in the following order:
-1. Date range filter
-2. Status filter
-3. Keyword search
-4. Sort order
+## DB
+1. SQLite database on Folder DB 
+2. host on supabase 
 
-Both Calendar and List views use the same filtered event list.
+## Acceptance SERVER
+1. api supabase  https://whmfxqgkaqwlcqnawqbk.supabase.co
+2. [SQLite database on Folder DB](https://schedule-x3-9mdnqojgb-anthonys-projects-40e3d346.vercel.app/calendar) 
+3. [Supabase Dashboard](https://app.supabase.com/project/whmfxqgkaqwlcqnawqbk/)
+4. sql available on root directory supabase-schema.sql
+
+
