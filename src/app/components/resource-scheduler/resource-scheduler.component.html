@@ -1,4 +1,4 @@
-<div class="resource-scheduler" [class.day-view]="viewMode === 'day'">
+<div class="resource-scheduler" [class.day-view]="viewMode === 'day'" [class.month-dense]="viewMode === 'month'">
   <!-- Header with navigation -->
   <div class="scheduler-header">
     <div class="header-left">
@@ -95,7 +95,7 @@
         </div>
       }
     </div>
-  } @else if (viewMode === 'month') {
+  } @else if (viewMode === 'recap') {
     <div class="month-view">
       <div class="month-weekdays">
         <div class="month-weekday">Mon</div>
@@ -120,9 +120,15 @@
                 <div class="month-day-header">
                   <span class="month-day-number">{{ day.dayNumber }}</span>
                 </div>
-                <div class="dna-strip" [attr.data-count]="getStatusSegmentsForDay(day.dateStr).length">
-                  @for (segment of getStatusSegmentsForDay(day.dateStr); track $index) {
-                    <span class="dna-segment" [style.backgroundColor]="segment.color"></span>
+                <div class="dna-strip" [attr.data-count]="getEventsForDay(day.dateStr).length">
+                  @for (event of getEventsForDay(day.dateStr); track event.id) {
+                    <span
+                      class="dna-segment"
+                      [style.backgroundColor]="getEventStatusColor(event)"
+                      (click)="onEventClick(event); $event.stopPropagation()"
+                      (mouseenter)="showTooltip($event, event)"
+                      (mouseleave)="hideTooltip()"
+                    ></span>
                   }
                 </div>
               </div>
@@ -130,6 +136,44 @@
           </div>
         }
       </div>
+    </div>
+  } @else if (viewMode === 'month') {
+    <div class="scheduler-grid month-dense-grid">
+      <!-- Day Headers -->
+      <div class="grid-row header-row month-dense-header-row">
+        <div class="resource-cell header-label">{{ getResourceLabel() }}</div>
+        @for (day of days; track day.dateStr; let i = $index) {
+          <div
+            class="day-cell day-header clickable"
+            [class.today]="day.isToday"
+            (click)="onDayHeaderClick(day)"
+          >
+            <span class="day-number">{{ day.dayNumber }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Resource Rows -->
+      @for (resource of resources; track resource.id) {
+        <div class="grid-row resource-row month-dense-row" [class.unassigned]="resource.id.includes('unassigned')">
+          <div class="resource-cell resource-name">
+            {{ resource.name }}
+          </div>
+          @for (day of days; track day.dateStr; let dayIndex = $index) {
+            <div class="day-cell event-cell month-dense-event-cell">
+              @for (event of getEventsForCell(resource.id, day.dateStr); track event.id) {
+                <div
+                  class="dna-event"
+                  [style.backgroundColor]="getEventStatusColor(event)"
+                  (click)="onEventClick(event)"
+                  (mouseenter)="showTooltip($event, event)"
+                  (mouseleave)="hideTooltip()"
+                ></div>
+              }
+            </div>
+          }
+        </div>
+      }
     </div>
   } @else {
     <!-- WEEK / BI-WEEKLY VIEW -->

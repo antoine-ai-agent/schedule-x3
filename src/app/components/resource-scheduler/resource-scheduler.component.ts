@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Resource, SchedulerEvent, DayColumn, WeekRange, ResourceType, STATUS_CONFIG, EventStatus } from '../../models/resource.model';
 
-export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month';
+export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month' | 'recap';
 
 @Component({
   selector: 'app-resource-scheduler',
@@ -94,7 +94,7 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
         isToday: date.getTime() === today.getTime(),
         alert: this.dayAlerts[this.formatDateStr(date)]
       }];
-    } else if (this.viewMode === 'month') {
+    } else if (this.viewMode === 'recap') {
       const firstDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
       const lastDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
       const gridStart = this.getWeekStart(firstDayOfMonth);
@@ -123,6 +123,31 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
       }
 
       this.days = [];
+    } else if (this.viewMode === 'month') {
+      const firstDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
+      const lastDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
+
+      this.weekRange = {
+        start: firstDayOfMonth,
+        end: lastDayOfMonth,
+        label: this.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+      };
+
+      this.days = [];
+      const daysInMonth = lastDayOfMonth.getDate();
+      for (let i = 1; i <= daysInMonth; i++) {
+        const date = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), i);
+        this.days.push({
+          date,
+          dateStr: this.formatDateStr(date),
+          dayName: date.toLocaleDateString('en-GB', { weekday: 'short' }),
+          dayNumber: date.getDate(),
+          isToday: date.getTime() === today.getTime(),
+          alert: this.dayAlerts[this.formatDateStr(date)]
+        });
+      }
+
+      this.monthDays = [];
     } else if (this.viewMode === 'bi-weekly') {
       const start = this.getWeekStart(this.currentDate);
       const end = new Date(start);
@@ -503,7 +528,7 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     const newDate = new Date(this.currentDate);
     if (this.viewMode === 'day') {
       newDate.setDate(newDate.getDate() - 1);
-    } else if (this.viewMode === 'month') {
+    } else if (this.viewMode === 'month' || this.viewMode === 'recap') {
       newDate.setMonth(newDate.getMonth() - 1);
     } else if (this.viewMode === 'bi-weekly') {
       newDate.setDate(newDate.getDate() - 14);
@@ -519,7 +544,7 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     const newDate = new Date(this.currentDate);
     if (this.viewMode === 'day') {
       newDate.setDate(newDate.getDate() + 1);
-    } else if (this.viewMode === 'month') {
+    } else if (this.viewMode === 'month' || this.viewMode === 'recap') {
       newDate.setMonth(newDate.getMonth() + 1);
     } else if (this.viewMode === 'bi-weekly') {
       newDate.setDate(newDate.getDate() + 14);
@@ -670,9 +695,11 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   
   getStatusClass(status?: string): string {
     switch (status?.toLowerCase()) {
+      case 'new': return 'status-new';
+      case 'unconfirmed': return 'status-unconfirmed';
+      case 'confirmed_without_resource': return 'status-confirmed_without_resource';
       case 'confirmed': return 'status-confirmed';
-      case 'pending': return 'status-pending';
-      case 'draft': return 'status-draft';
+      case 'completed': return 'status-completed';
       case 'cancelled': return 'status-cancelled';
       default: return 'status-default';
     }
@@ -702,6 +729,27 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
 
   getCurrentMonth(): string {
     return this.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  }
+
+  getEventStatusColor(event: SchedulerEvent): string {
+    return STATUS_CONFIG[event.status]?.color || event.color || '#BDBDBD';
+  }
+
+  getEventsForDay(dayStr: string): SchedulerEvent[] {
+    const statusOrder: EventStatus[] = [
+      'new',
+      'unconfirmed',
+      'confirmed_without_resource',
+      'confirmed',
+      'completed',
+      'cancelled'
+    ];
+    const orderIndex = new Map<EventStatus, number>(statusOrder.map((s, i) => [s, i]));
+
+    return this.events
+      .filter(e => e.start.split(' ')[0] === dayStr)
+      .slice()
+      .sort((a, b) => (orderIndex.get(a.status) ?? 999) - (orderIndex.get(b.status) ?? 999));
   }
 
   getMonthWeeks(): Array<Array<DayColumn & { inMonth: boolean }>> {

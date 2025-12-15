@@ -8,6 +8,71 @@
   overflow: hidden;
 }
 
+.resource-scheduler.month-dense {
+  .resource-cell {
+    flex: 0 0 150px;
+    min-width: 150px;
+    font-size: 12px;
+  }
+
+  .day-cell {
+    min-width: 34px;
+    padding: 4px 2px;
+  }
+
+  .header-row {
+    .day-header {
+      justify-content: center;
+
+      .day-number {
+        font-size: 12px;
+      }
+    }
+  }
+
+  .resource-row {
+    min-height: 32px;
+
+    .resource-name {
+      padding-top: 6px;
+      font-size: 12px;
+      align-items: center;
+    }
+  }
+
+  .dna-event {
+    width: 8px;
+    height: 18px;
+  }
+}
+
+.month-dense-grid {
+  .month-dense-header-row {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .month-dense-row {
+    .month-dense-event-cell {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      justify-items: center;
+      align-content: start;
+      gap: 2px;
+      padding-top: 3px;
+      min-height: 26px;
+    }
+  }
+}
+
+.dna-event {
+  width: 10px;
+  height: 18px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
 // Header
 .scheduler-header {
   display: flex;
@@ -912,5 +977,16 @@
   .dna-segment {
     width: 5px;
     height: 12px;
+  }
+
+  .resource-scheduler.month-dense {
+    .day-cell {
+      min-width: 28px;
+    }
+
+    .dna-event {
+      width: 7px;
+      height: 16px;
+    }
   }
 }

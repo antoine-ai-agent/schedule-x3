@@ -28,7 +28,8 @@ export class CalendarToolbarComponent {
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Weekly' },
     { value: 'bi-weekly', label: 'Bi-weekly' },
-    { value: 'month', label: 'Month' }
+    { value: 'month', label: 'Month' },
+    { value: 'recap', label: 'Recap' }
   ];
 
   readonly statusOptions: EventStatus[] = ['draft', 'pending', 'confirmed', 'cancelled'];
