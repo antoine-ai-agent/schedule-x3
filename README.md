@@ -1,90 +1,162 @@
-# Mermaid Calendar
+# Schedule-X3 - Resource Scheduler
 
-An Angular application with eUI 21 styling and Schedule-X calendar integration.
+A professional Angular 19 resource scheduling application with Supabase backend integration.
 
-## Features
+## 🚀 Live Demo
 
-- **eUI 21 Layout**: Header with navigation, sidebar menu, and main content area
-- **Schedule-X Calendar**: Day, Week, and Month views with event display
-- **Toolbar Controls**:
-  - Keyword search
-  - View selector (Day/Week/Month)
-  - Date range picker
-  - Overflow menu with:
-    - Status filter (multi-select)
-    - Sort order (Newest/Oldest)
-    - Layout toggle (Calendar/List view)
-- **List View**: Alternative event display with grouping by date
-- **Persistent Preferences**: View and layout mode saved to localStorage
+- **Production**: https://schedule-x3.vercel.app/calendar
+- **Supabase API**: https://whmfxqgkaqwlcqnawqbk.supabase.co
 
-## Installation
+## ✨ Features
+
+### Calendar Views
+- **Day View**: Detailed daily schedule with resource rows
+- **Week View**: Weekly overview with drag & drop support
+- **Month View**: Monthly calendar with event indicators
+- **List View**: Sortable list with date/title/status columns
+
+### Event Management
+- **Create Events**: Click "New Booking" to create photo or video events
+- **Edit Events**: Click on any event to open detail modal
+- **Duplicate Events**: Hover tooltip with duplicate option
+- **Delete Events**: Remove events from detail modal
+- **Drag & Drop**: Move events between resources and time slots
+
+### Event Types
+- **Photo Events**: Displayed in Photo tab only
+- **Video Events**: Displayed in Video tab only
+- Events are automatically assigned to the correct tab based on type
+
+### Status Management
+- **New** (Draft) - Purple
+- **Unconfirmed** (Pending) - Orange  
+- **Confirmed without Resource** - Light Green
+- **Confirmed** - Green
+- **Completed** - Blue
+- **Cancelled** - Grey
+
+### Filters & Search
+- Keyword search across event titles
+- Status filter (multi-select)
+- Date range picker
+- Sort by date (ascending/descending)
+
+## 🛠 Installation
 
 ```bash
+# Clone repository
+git clone https://github.com/antoineweb/schedule-x3.git
+cd schedule-x3
+
+# Install dependencies
 npm install
-```
 
-## Development
-
-```bash
+# Start development server
 npm start
 ```
 
-Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Navigate to `http://localhost:4200/`
 
-## Build
+## 📦 Build & Deploy
 
 ```bash
+# Production build
 npm run build
+
+# Deploy to Vercel (automatic on git push)
+git push origin main
 ```
 
-## Project Structure
+## 🗂 Project Structure
 
 ```
 src/
 ├── app/
 │   ├── components/
-│   │   ├── app-shell/           # Main layout with header and sidebar
-│   │   ├── calendar-toolbar/    # Toolbar with filters and controls
-│   │   └── event-list/          # List view component
+│   │   ├── app-shell/              # Main layout (header, sidebar)
+│   │   ├── resource-scheduler/     # Calendar component with resources
+│   │   └── work-order-modal/       # Event detail/edit modal
 │   ├── models/
-│   │   └── event.model.ts       # TypeScript interfaces
+│   │   └── resource.model.ts       # TypeScript interfaces & status config
 │   ├── pages/
-│   │   └── calendar-page/       # Main calendar page
+│   │   └── calendar-page/          # Main page with tabs (Photo/Video)
 │   ├── services/
-│   │   └── event.service.ts     # Mock event data service
+│   │   └── supabase.service.ts     # Supabase CRUD operations
 │   ├── app.component.ts
 │   ├── app.config.ts
 │   └── app.routes.ts
-├── styles.scss                   # Global styles with eUI-like components
-├── index.html
+├── assets/
+│   └── images/logo.png             # Application logo
+├── environments/
+│   └── environment.ts              # Supabase credentials
+├── styles.scss
 └── main.ts
 ```
 
-## Technologies
+## 🔧 Technologies
 
-- **Angular 19** - Frontend framework
-- **Schedule-X** - Calendar component library
-- **eUI 21** - European Commission UI framework (styling)
-- **SCSS** - Styling
+- **Angular 19** - Frontend framework with standalone components & signals
+- **Supabase** - PostgreSQL database & REST API
+- **Vercel** - Hosting & CI/CD
+- **SCSS** - Styling with eUI 21 design system
+- **TypeScript** - Type-safe development
 
-## Mock Data
+## 🗄 Database Schema
 
-The application includes 25 mock events spread across 4 weeks with various statuses:
-- Draft
-- Pending
-- Confirmed
-- Cancelled
-- Both Calendar and List views use the same filtered event list.
+### Tables
 
+**work_orders**
+- `id` - Primary key
+- `code` - Unique work order code (e.g., WO-1234567890)
+- `status` - draft, pending, confirmed, completed, cancelled
+- `start_at` - Event start datetime
+- `end_at` - Event end datetime
+- `main_resource_id` - Assigned resource
+- `main_resource_type` - 'photo' or 'video'
 
-## DB
-1. SQLite database on Folder DB 
-2. host on supabase 
+**work_order_translations**
+- `work_order_id` - Foreign key
+- `language` - 'en'
+- `title` - Event title
+- `description` - Event description
 
-## Acceptance SERVER
-1. api supabase  https://whmfxqgkaqwlcqnawqbk.supabase.co
-2. [SQLite database on Folder DB](https://schedule-x3-9mdnqojgb-anthonys-projects-40e3d346.vercel.app/calendar) 
-3. [Supabase Dashboard](https://app.supabase.com/project/whmfxqgkaqwlcqnawqbk/)
-4. sql available on root directory supabase-schema.sql
+**resources**
+- `id` - Resource identifier (e.g., photo-1, video-2)
+- `name` - Display name
+- `type` - photo, video, studio, equipment
+
+### SQL Files
+- `supabase-schema.sql` - Database schema
+- `supabase-seed-data.sql` - Sample data
+- `update-event-types.sql` - Split events 50/50 photo/video
+- `add-unique-constraint.sql` - Required for upsert operations
+
+## 🔗 Links
+
+- **GitHub**: https://github.com/antoineweb/schedule-x3
+- **Vercel Dashboard**: https://vercel.com/anthonys-projects-40e3d346/schedule-x3
+- **Supabase Dashboard**: https://app.supabase.com/project/whmfxqgkaqwlcqnawqbk
+
+## 📝 Environment Variables
+
+Create `src/environments/environment.ts`:
+
+```typescript
+export const environment = {
+  production: false,
+  supabase: {
+    url: 'https://whmfxqgkaqwlcqnawqbk.supabase.co',
+    anonKey: 'your-anon-key'
+  }
+};
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
 
 
