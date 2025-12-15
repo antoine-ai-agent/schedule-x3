@@ -151,6 +151,20 @@ export const environment = {
 };
 ```
 
+## 🗃 DB
+
+1. PostgreSQL database hosted on Supabase
+2. SQL schema available in root directory
+
+## 🌐 Acceptance SERVER
+
+| Service | URL |
+|---------|-----|
+| **Supabase API** | https://whmfxqgkaqwlcqnawqbk.supabase.co |
+| **Live App** | https://schedule-x3.vercel.app/calendar |
+| **Supabase Dashboard** | https://app.supabase.com/project/whmfxqgkaqwlcqnawqbk/ |
+| **SQL Schema** | `supabase-schema.sql` (root directory) |
+
 ## 🤝 Contributing
 
 1. Fork the repository
