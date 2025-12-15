@@ -126,16 +126,13 @@ src/
 - `type` - photo, video, studio, equipment
 
 ### SQL Files
-- `supabase-schema.sql` - Database schema
-- `supabase-seed-data.sql` - Sample data
-- `update-event-types.sql` - Split events 50/50 photo/video
-- `add-unique-constraint.sql` - Required for upsert operations
+- `supabase-kv-schema.sql` - NoSQL key-value schema with demo data
 
 ## 🔗 Links
 
 - **GitHub**: https://github.com/antoineweb/schedule-x3
 - **Vercel Dashboard**: https://vercel.com/anthonys-projects-40e3d346/schedule-x3
-- **Supabase Dashboard**: https://app.supabase.com/project/whmfxqgkaqwlcqnawqbk
+- **Supabase Dashboard**: https://supabase.com/dashboard/project/ozegxrpvndjieeppkhyp
 
 ## 📝 Environment Variables
 
@@ -145,7 +142,7 @@ Create `src/environments/environment.ts`:
 export const environment = {
   production: false,
   supabase: {
-    url: 'https://whmfxqgkaqwlcqnawqbk.supabase.co',
+    url: 'https://ozegxrpvndjieeppkhyp.supabase.co',
     anonKey: 'your-anon-key'
   }
 };
@@ -153,17 +150,18 @@ export const environment = {
 
 ## 🗃 DB
 
-1. PostgreSQL database hosted on Supabase
-2. SQL schema available in root directory
+1. PostgreSQL database with NoSQL key-value store pattern (JSONB)
+2. Single `kv_store` table with collections as JSON arrays
+3. Schema: `supabase-kv-schema.sql`
 
 ## 🌐 Acceptance SERVER
 
 | Service | URL |
 |---------|-----|
-| **Supabase API** | https://whmfxqgkaqwlcqnawqbk.supabase.co |
+| **Supabase API** | https://ozegxrpvndjieeppkhyp.supabase.co |
 | **Live App** | https://schedule-x3.vercel.app/calendar |
-| **Supabase Dashboard** | https://app.supabase.com/project/whmfxqgkaqwlcqnawqbk/ |
-| **SQL Schema** | `supabase-schema.sql` (root directory) |
+| **Supabase Dashboard** | https://supabase.com/dashboard/project/ozegxrpvndjieeppkhyp |
+| **SQL Schema** | `supabase-kv-schema.sql` (NoSQL key-value store) |
 
 ## 🤝 Contributing
 
