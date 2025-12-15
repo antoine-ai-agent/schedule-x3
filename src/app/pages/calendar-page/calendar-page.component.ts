@@ -74,11 +74,11 @@ export class CalendarPageComponent implements OnInit {
   // Status filters
   statusFilters = signal<StatusFilter[]>([
     { id: 'new', name: 'New', description: 'Newly Created Booking', color: '#E040FB', enabled: true },
-    { id: 'unconfirmed', name: 'Unconfirmed', description: 'Pending confirmation', color: '#FFC107', enabled: true },
-    { id: 'confirmed_no_resource', name: 'Confirmed without resource', description: 'Awaiting Review', color: '#8BC34A', enabled: true },
-    { id: 'confirmed', name: 'Confirmed', description: 'Confirmed (will sync with Beluga)', color: '#4CAF50', enabled: true },
-    { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2196F3', enabled: true },
-    { id: 'cancelled', name: 'Cancelled', description: 'Booking Cancelled', color: '#9E9E9E', enabled: false }
+    { id: 'unconfirmed', name: 'Unconfirmed', description: 'Pending confirmation', color: '#FFB300', enabled: true },
+    { id: 'confirmed_without_resource', name: 'Confirmed without resource', description: 'Awaiting Review', color: '#00E676', enabled: true },
+    { id: 'confirmed', name: 'Confirmed', description: 'Confirmed (will sync with Beluga)', color: '#00C853', enabled: true },
+    { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2979FF', enabled: true },
+    { id: 'cancelled', name: 'Cancelled', description: 'Booking Cancelled', color: '#BDBDBD', enabled: true }
   ]);
   
   // Computed: active filter count
@@ -118,7 +118,9 @@ export class CalendarPageComponent implements OnInit {
       const statusMap: { [key: string]: string } = {
         'draft': 'new',
         'pending': 'unconfirmed',
+        'confirmed_no_resource': 'confirmed_without_resource',
         'confirmed': 'confirmed',
+        'completed': 'completed',
         'cancelled': 'cancelled'
       };
       const mappedStatus = statusMap[event.status] || event.status;

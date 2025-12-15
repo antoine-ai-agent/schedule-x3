@@ -80,6 +80,9 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
 
   formData: WorkOrderFormData = this.getEmptyForm();
   
+  // Status dropdown state
+  isStatusDropdownOpen = false;
+  
   statusOptions = [
     { id: 'new', name: 'Draft', description: 'Newly Created Booking', color: '#E040FB' },
     { id: 'unconfirmed', name: 'Unconfirm', description: 'Pending confirmation', color: '#FFB300' },
@@ -156,7 +159,22 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   }
 
   onClose(): void {
+    this.isStatusDropdownOpen = false;
     this.close.emit();
+  }
+
+  // Status dropdown methods
+  toggleStatusDropdown(): void {
+    this.isStatusDropdownOpen = !this.isStatusDropdownOpen;
+  }
+
+  selectStatus(statusId: string): void {
+    this.formData.status = statusId as EventStatus;
+    this.isStatusDropdownOpen = false;
+  }
+
+  getSelectedStatusOption() {
+    return this.statusOptions.find(s => s.id === this.formData.status) || this.statusOptions[0];
   }
 
   onSave(): void {

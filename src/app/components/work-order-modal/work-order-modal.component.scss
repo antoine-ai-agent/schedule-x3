@@ -31,8 +31,8 @@ $success: #28a745;
   background: $white;
   border-radius: 8px;
   width: 100%;
-  max-width: 1000px;
-  max-height: calc(100vh - 80px);
+  max-width: 1300px;
+  max-height: calc(100vh - 40px);
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -86,14 +86,20 @@ $success: #28a745;
 // Modal Content
 .modal-content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  padding: 24px;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  padding: 28px;
   overflow-y: auto;
   flex: 1;
 }
 
-.column-left,
+.column-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0; // Permet aux champs de s'étendre
+}
+
 .column-right {
   display: flex;
   flex-direction: column;
@@ -135,6 +141,7 @@ $success: #28a745;
 }
 
 .form-control {
+  width: 100%;
   padding: 10px 12px;
   border: 1px solid $border-color;
   border-radius: 4px;
@@ -142,6 +149,7 @@ $success: #28a745;
   color: $text-color;
   background: $white;
   transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
 
   &:focus {
     outline: none;
@@ -177,28 +185,99 @@ select.form-control {
   padding-right: 36px;
 }
 
-// Status Select
-.status-select {
+// Status Dropdown
+.status-dropdown-container {
+  position: relative;
+}
+
+.status-dropdown-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: $white;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: $text-color;
+  transition: all 0.2s;
 
-  .status-indicator {
-    width: 12px;
-    height: 12px;
-    border-radius: 2px;
+  &:hover {
+    border-color: $primary-color;
+  }
+
+  .status-pill {
+    width: 24px;
+    height: 8px;
+    border-radius: 4px;
     flex-shrink: 0;
   }
 
-  select {
+  .status-name {
     flex: 1;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .dropdown-arrow {
+    transition: transform 0.2s;
+    color: $text-muted;
+
+    &.open {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.status-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: $white;
+  border: 1px solid $border-color;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  overflow: hidden;
+
+  .status-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 14px;
+    background: none;
     border: none;
-    outline: none;
-    background: transparent;
-    
-    &:focus {
-      outline: none;
-      box-shadow: none;
+    border-bottom: 1px solid lighten($border-color, 5%);
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: $bg-light;
+    }
+
+    &.selected {
+      background: lighten($primary-color, 55%);
+    }
+
+    .status-option-name {
+      font-size: 14px;
+      font-weight: 400;
+      color: $text-color;
+    }
+
+    .status-bar {
+      width: 24px;
+      height: 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
     }
   }
 }
@@ -206,6 +285,7 @@ select.form-control {
 // Input with Icon
 .input-with-icon {
   position: relative;
+  width: 100%;
 
   .input-icon {
     position: absolute;
@@ -217,6 +297,7 @@ select.form-control {
   }
 
   .form-control {
+    width: 100%;
     padding-left: 40px;
   }
 }
