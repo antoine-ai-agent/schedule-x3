@@ -110,7 +110,7 @@ export class SupabaseService {
       .from('work_order_translations')
       .insert({
         work_order_id: workOrder.id,
-        language: 'en',
+        language_code: 'en',
         title: title,
         short_title: title.substring(0, 50),
         description: formData.description || ''
@@ -138,11 +138,11 @@ export class SupabaseService {
       .from('work_order_translations')
       .upsert({
         work_order_id: workOrderId,
-        language: 'en',
+        language_code: 'en',
         title: title,
         short_title: title.substring(0, 50),
         description: formData.description || ''
-      }, { onConflict: 'work_order_id,language' });
+      }, { onConflict: 'work_order_id,language_code' });
 
     if (transError) {
       console.error('Error upserting translation:', transError);
