@@ -239,6 +239,12 @@
   border-radius: 2px;
 }
 
+.month-view {
+  .dna-segment {
+    width: 8px;
+  }
+}
+
 .grid-row {
   display: flex;
   border-bottom: 1px solid #e0e0e0;
@@ -977,6 +983,13 @@
   .dna-segment {
     width: 5px;
     height: 12px;
+  }
+
+  .month-view {
+    .dna-segment {
+      width: 7px;
+      height: 100%;
+    }
   }
 
   .resource-scheduler.month-dense {
