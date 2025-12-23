@@ -781,4 +781,24 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
 
     return segments.slice(0, 24);
   }
-}
+
+  // Mobile Helper Methods
+  getMobileEvents(): { date: Date; dateStr: string; events: SchedulerEvent[] }[] {
+    // For mobile, we usually want to show a list of events for the current range
+    // If we are in day view, show just that day.
+    // If in week/month, show the days that have events.
+    
+    const relevantDays = this.days.length > 0 ? this.days : this.monthDays;
+    
+    return relevantDays.map(day => ({
+      date: day.date,
+      dateStr: day.dateStr,
+      events: this.getEventsForDay(day.dateStr)
+    })).filter(group => group.events.length > 0);
+  }
+
+  onMobileTabChange(type: ResourceType): void {
+    // This would need to be bubbled up or handled if the component controlled the resource type
+    // Since resourceType is an Input, we might need to emit an event
+    // For now assuming we just want to switch the view
+  }
