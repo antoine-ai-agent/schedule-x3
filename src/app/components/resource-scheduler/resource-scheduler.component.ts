@@ -25,6 +25,9 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   @Output() dateChange = new EventEmitter<Date>();
   @Output() dayClick = new EventEmitter<Date>();
   
+  // Expose STATUS_CONFIG for template
+  STATUS_CONFIG = STATUS_CONFIG;
+  
   // Tooltip state
   tooltipEvent: SchedulerEvent | null = null;
   tooltipPosition: { x: number; y: number } = { x: 0, y: 0 };
@@ -801,5 +804,40 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     // This would need to be bubbled up or handled if the component controlled the resource type
     // Since resourceType is an Input, we might need to emit an event
     // For now assuming we just want to switch the view
+  }
+
+  // Mobile-specific helper methods
+  getCurrentDay(): string {
+    // Return the first day in the current view (for mobile single-day display)
+    return this.days.length > 0 ? this.days[0].dateStr : '';
+  }
+
+  getCurrentDayAlert(): string | undefined {
+    const currentDay = this.getCurrentDay();
+    return this.dayAlerts[currentDay];
+  }
+
+  clearCurrentDayAlert(): void {
+    const currentDay = this.getCurrentDay();
+    if (currentDay) {
+      this.clearAlert(currentDay);
+    }
+  }
+
+  getEventsForResourceAtHour(resourceId: string, dayStr: string, hour: number): SchedulerEvent[] {
+    if (!dayStr) return [];
+    
+    return this.events.filter(event => {
+      if (event.resourceId !== resourceId) return false;
+      
+      const eventDate = event.start.split(' ')[0];
+      if (eventDate !== dayStr) return false;
+      
+      const eventTime = event.start.split(' ')[1];
+      if (!eventTime) return false;
+      
+      const [eventHour] = eventTime.split(':').map(Number);
+      return eventHour === hour;
+    });
   }
 }
