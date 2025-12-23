@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // Variables
 $primary-color: #004884;
 $primary-dark: #003366;
@@ -251,7 +253,7 @@ select.form-control {
     padding: 10px 14px;
     background: none;
     border: none;
-    border-bottom: 1px solid lighten($border-color, 5%);
+    border-bottom: 1px solid color.adjust($border-color, $lightness: 5%);
     cursor: pointer;
     transition: background 0.15s;
 
@@ -264,7 +266,7 @@ select.form-control {
     }
 
     &.selected {
-      background: lighten($primary-color, 55%);
+      background: color.adjust($primary-color, $lightness: 55%);
     }
 
     .status-option-name {
