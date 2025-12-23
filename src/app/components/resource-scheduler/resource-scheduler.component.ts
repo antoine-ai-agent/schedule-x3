@@ -802,3 +802,4 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     // Since resourceType is an Input, we might need to emit an event
     // For now assuming we just want to switch the view
   }
+}
