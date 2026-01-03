@@ -1,8 +1,11 @@
 <div class="app-shell">
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" [class.active]="isSidebarOpen && !isIconOnlyMode" (click)="closeSidebar()"></div>
+  
   <!-- eUI-style Header -->
   <header class="eui-header">
     <div class="eui-header__left">
-      <button class="eui-header__menu-btn" aria-label="Menu">
+      <button class="eui-header__menu-btn" aria-label="Menu" (click)="toggleSidebar()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
           <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
         </svg>
@@ -19,45 +22,52 @@
         <span class="eui-header__user-name">Thomas ANDERSON</span>
         <span class="eui-header__user-avatar">TA</span>
       </div>
-      <button class="eui-header__icon-btn" aria-label="Notifications">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-        </svg>
-        <span class="eui-header__badge">3</span>
-      </button>
-      <button class="eui-header__icon-btn" aria-label="Language">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-        </svg>
-        <span class="eui-header__lang">EN</span>
-      </button>
+      <app-notification-dropdown #notificationDropdown (dropdownOpen)="onNotificationOpen()"></app-notification-dropdown>
+      <app-language-dropdown #languageDropdown (dropdownOpen)="onLanguageOpen()"></app-language-dropdown>
     </div>
   </header>
 
   <!-- Main Layout with Sidebar -->
   <div class="eui-layout">
     <!-- Sidebar Navigation -->
-    <aside class="eui-sidebar">
-      <nav class="eui-nav">
-        <a href="#" class="eui-nav__item">
+    <aside class="eui-sidebar" [class.sidebar-closed]="!isSidebarOpen" [class.icon-only]="isIconOnlyMode">
+      <!-- Mobile Sidebar Header -->
+      <div class="mobile-sidebar-header">
+        <div class="mobile-user-info">
+          <span class="mobile-user-avatar">TA</span>
+          <div class="mobile-user-details">
+            <span class="mobile-user-label">DG COMM</span>
+            <span class="mobile-user-name">Thomas ANDERSON</span>
+          </div>
+        </div>
+        <button class="close-btn" aria-label="Close menu" (click)="closeSidebar()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <nav class="eui-nav" [class.eui-nav--icon-only]="!showLabels()">
+        <a routerLink="/dashboard" routerLinkActive="eui-nav__item--active" class="eui-nav__item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zm-9 9h7v7H4v-7zm9 0h7v7h-7v-7z"/>
           </svg>
           <span>Dashboard</span>
         </a>
-        <a href="#" class="eui-nav__item eui-nav__item--active">
+        <a routerLink="/calendar" routerLinkActive="eui-nav__item--active" class="eui-nav__item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/>
           </svg>
           <span>Weekly Planner</span>
         </a>
-        <a href="#" class="eui-nav__item">
+        <a routerLink="/bookings" routerLinkActive="eui-nav__item--active" class="eui-nav__item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
           </svg>
           <span>Bookings</span>
         </a>
-        <a href="#" class="eui-nav__item eui-nav__item--expandable">
+        <a routerLink="/resources" routerLinkActive="eui-nav__item--active" class="eui-nav__item eui-nav__item--expandable">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
           </svg>
@@ -66,13 +76,13 @@
             <path d="M7 10l5 5 5-5z"/>
           </svg>
         </a>
-        <a href="#" class="eui-nav__item">
+        <a routerLink="/reports" routerLinkActive="eui-nav__item--active" class="eui-nav__item">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
           </svg>
           <span>Reports</span>
         </a>
-        <a href="#" class="eui-nav__item eui-nav__item--expandable">
+        <a routerLink="/settings" routerLinkActive="eui-nav__item--active" class="eui-nav__item eui-nav__item--expandable">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
           </svg>
@@ -81,7 +91,85 @@
             <path d="M7 10l5 5 5-5z"/>
           </svg>
         </a>
+        
+        <!-- Divider -->
+        <div class="nav-divider"></div>
+        
+        <!-- Notifications -->
+        <div class="eui-nav__item eui-nav__item--expandable nav-notification" (click)="toggleNotifications()">
+          <div class="nav-icon-wrapper">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+            @if (unreadNotificationCount > 0) {
+              <span class="notification-badge">{{ unreadNotificationCount }}</span>
+            }
+          </div>
+          <span>Notifications</span>
+          <svg class="eui-nav__chevron" [class.rotated]="isNotificationsOpen" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 10l5 5 5-5z"/>
+          </svg>
+        </div>
+        @if (isNotificationsOpen) {
+          <div class="eui-nav__submenu">
+            @for (notification of notifications; track notification.id) {
+              <a class="eui-nav__subitem" [class.unread]="!notification.read" (click)="markNotificationAsRead(notification.id)">
+                <div class="notification-content">
+                  <div class="notification-title">{{ notification.title }}</div>
+                  <div class="notification-time">{{ notification.time }}</div>
+                </div>
+                @if (!notification.read) {
+                  <span class="unread-dot"></span>
+                }
+              </a>
+            }
+          </div>
+        }
+        
+        <!-- Language -->
+        <div class="eui-nav__item eui-nav__item--expandable nav-language" (click)="toggleLanguage()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+          </svg>
+          <span>Language ({{ currentLanguage }})</span>
+          <svg class="eui-nav__chevron" [class.rotated]="isLanguageOpen" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 10l5 5 5-5z"/>
+          </svg>
+        </div>
+        @if (isLanguageOpen) {
+          <div class="eui-nav__submenu">
+            @for (language of languages; track language.code) {
+              <a class="eui-nav__subitem" [class.active]="language.code === currentLanguage" (click)="selectLanguage(language.code)">
+                <span class="language-flag">{{ language.flag }}</span>
+                <span class="language-name">{{ language.name }}</span>
+                @if (language.code === currentLanguage) {
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                  </svg>
+                }
+              </a>
+            }
+          </div>
+        }
       </nav>
+    </aside>
+    
+    <!-- Sidebar Bottom Fixed Actions -->
+    <aside class="sidebar-bottom-fixed" [class.icon-only]="!showLabels()">
+      <button class="sidebar-bottom-btn" (click)="toggleLabels()" title="Toggle Labels">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          @if (showLabels()) {
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+          } @else {
+            <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+          }
+        </svg>
+        @if (showLabels()) {
+          <span>Hide Labels</span>
+        } @else {
+          <span>Show Labels</span>
+        }
+      </button>
     </aside>
 
     <!-- Main Content -->
@@ -89,4 +177,41 @@
       <router-outlet></router-outlet>
     </main>
   </div>
+
+  <!-- P-Number Edit Modal - Outside main container -->
+  <app-p-number-edit-modal
+    [isOpen]="modalData.isOpen"
+    [pNumberData]="modalData.pNumberData"
+    [staff]="modalData.staff"
+    [roles]="modalData.roles"
+    (close)="onPNumberModalClose()"
+    (save)="onPNumberModalSave($event)">
+  </app-p-number-edit-modal>
+
+  <!-- Delete Confirmation Dialog - At app level (covers entire app) -->
+  @if (deleteModalState.showDeleteConfirm) {
+    <div class="confirm-overlay" (click)="cancelDelete()">
+      <div class="confirm-dialog" (click)="$event.stopPropagation()">
+        <div class="confirm-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#dc3545" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3>Delete Event?</h3>
+        <p>Are you sure you want to delete this event? This action cannot be undone.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-text" (click)="cancelDelete()">Cancel</button>
+          <button class="btn btn-danger" (click)="confirmDelete()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

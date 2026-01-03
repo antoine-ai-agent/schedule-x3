@@ -1,0 +1,122 @@
+<div class="reports-page">
+  <div class="page-header">
+    <h1>Reports</h1>
+    <button class="primary-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+      </svg>
+      Generate Report
+    </button>
+  </div>
+
+  <!-- Report Templates -->
+  <div class="templates-section">
+    <h2>Quick Templates</h2>
+    <div class="templates-grid">
+      <div class="template-card" *ngFor="let template of reportTemplates">
+        <div class="template-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path *ngIf="template.icon === 'calendar'" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+            <path *ngIf="template.icon === 'chart'" d="M3 13h2v8H3zm4-8h2v16H7zm4-2h2v18h-2zm4 4h2v14h-2zm4-2h2v16h-2z"/>
+            <path *ngIf="template.icon === 'users'" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            <path *ngIf="template.icon === 'dollar'" d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+          </svg>
+        </div>
+        <div class="template-content">
+          <h3>{{ template.name }}</h3>
+          <p>{{ template.description }}</p>
+          <span class="template-category">{{ template.category }}</span>
+        </div>
+        <button class="template-action-btn">Use Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="category-filter">Category:</label>
+      <select id="category-filter" (change)="onCategoryChange($any($event.target).value)">
+        <option value="all">All Reports</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="date-start">From:</label>
+      <input type="date" id="date-start" (change)="onDateRangeChange('start', $any($event.target).value)">
+    </div>
+    
+    <div class="filter-group">
+      <label for="date-end">To:</label>
+      <input type="date" id="date-end" (change)="onDateRangeChange('end', $any($event.target).value)">
+    </div>
+  </div>
+
+  <!-- Generated Reports -->
+  <div class="reports-section">
+    <h2>Generated Reports</h2>
+    <div class="reports-list">
+      <div class="report-card" *ngFor="let report of getFilteredReports()">
+        <div class="report-info">
+          <div class="report-header">
+            <h3>{{ report.name }}</h3>
+            <span class="status-badge" [class]="getStatusClass(report.status)">
+              {{ report.status }}
+            </span>
+          </div>
+          <p class="report-description">{{ report.description }}</p>
+          <div class="report-meta">
+            <span class="meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+              </svg>
+              {{ report.lastGenerated }}
+            </span>
+            <span class="meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+              </svg>
+              {{ report.format }}
+            </span>
+            <span class="meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+              </svg>
+              {{ report.size }}
+            </span>
+          </div>
+        </div>
+        <div class="report-actions">
+          <button 
+            class="action-btn download-btn" 
+            (click)="downloadReport(report.id)"
+            [disabled]="report.status !== 'ready'"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+            </svg>
+            Download
+          </button>
+          <button class="action-btn delete-btn" (click)="deleteReport(report.id)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="getFilteredReports().length === 0">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor" class="empty-icon">
+      <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+    </svg>
+    <h3>No reports found</h3>
+    <p>Generate your first report using one of the templates above.</p>
+  </div>
+</div>

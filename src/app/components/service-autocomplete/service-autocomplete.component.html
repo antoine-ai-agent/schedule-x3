@@ -1,0 +1,76 @@
+<div class="service-autocomplete">
+  <!-- Dropdown Backdrop -->
+  @if (showDropdown) {
+    <div class="autocomplete-backdrop" (click)="hideDropdown()"></div>
+  }
+  <!-- Search Input -->
+  <div class="search-input-wrapper">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+      <path d="M20.5 7.5L16 12l4.5 4.5M3.5 7.5L8 12l-4.5 4.5"></path>
+    </svg>
+    <input 
+      #searchInput
+      type="text" 
+      class="search-input"
+      placeholder="Type service name..."
+      [(ngModel)]="searchQuery"
+      (input)="onSearchChange($event)"
+      (keydown)="onKeyDown($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+      autocomplete="off"
+    >
+    @if (searchQuery) {
+      <button class="clear-btn" (click)="clearSearch()" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    }
+  </div>
+
+  <!-- Dropdown Results -->
+  @if (showDropdown && filteredServices.length > 0) {
+    <div 
+      class="autocomplete-dropdown"
+      [style.top.px]="dropdownPosition.top"
+      [style.left.px]="dropdownPosition.left"
+      [style.width.px]="dropdownPosition.width"
+    >
+      @for (service of filteredServices; track service.id; let i = $index) {
+        <div 
+          class="service-option"
+          [class.highlighted]="i === highlightedIndex"
+          (click)="selectService(service)"
+          (mouseenter)="highlightedIndex = i"
+        >
+          <div class="service-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"></path>
+            </svg>
+          </div>
+          <div class="service-info">
+            <div class="service-name">{{ service.name }}</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- No Results -->
+  @if (showDropdown && filteredServices.length === 0) {
+    <div 
+      class="autocomplete-dropdown no-results-dropdown"
+      [style.top.px]="dropdownPosition.top"
+      [style.left.px]="dropdownPosition.left"
+      [style.width.px]="dropdownPosition.width"
+    >
+      <div class="no-results">
+        <div class="no-results-text">No services found</div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,503 @@
+<div class="work-order-section">
+  <!-- Section Header -->
+  <div class="section-header">
+    <div class="header-left">
+      <div class="title-section">
+        <h2>{{ getSectionTitle() }}</h2>
+        <span class="work-order-code">#{{ formData.code || 'NEW' }}</span>
+      </div>
+      <button class="icon-btn" title="Copy">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" title="More options">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="19" cy="12" r="1"></circle>
+          <circle cx="5" cy="12" r="1"></circle>
+        </svg>
+      </button>
+    </div>
+    <div class="header-right">
+      <button class="close-btn" (click)="onClose()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Section Content -->
+  <div class="section-content">
+    <!-- Top Horizontal Section -->
+    <div class="top-section">
+      <div class="form-row">
+        <div class="form-group" style="width: 220px;">
+          <label>Status</label>
+          <div class="status-dropdown-container">
+            <button type="button" class="status-dropdown-trigger" (click)="toggleStatusDropdown()">
+              <span class="status-pill" [style.background-color]="getSelectedStatusOption().color"></span>
+              <span class="status-name">{{ getSelectedStatusOption().name }}</span>
+              <svg class="dropdown-arrow" [class.open]="isStatusDropdownOpen" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            @if (isStatusDropdownOpen) {
+              <div class="status-dropdown-menu">
+                @for (status of statusOptions; track status.id) {
+                  <button type="button" 
+                          class="status-option" 
+                          [class.selected]="formData.status === status.id"
+                          (click)="selectStatus(status.id)">
+                    <span class="status-option-name">{{ status.name }}</span>
+                    <span class="status-bar" [style.background-color]="status.color"></span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        <div class="form-group flex-1">
+          <label>Genre <span class="required">*</span></label>
+          <select [(ngModel)]="formData.genre" class="form-control">
+            <option value="">Select genre...</option>
+            @for (genre of genreOptions; track genre) {
+              <option [value]="genre">{{ genre }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group flex-1">
+          <label>From</label>
+          <input type="datetime-local" [(ngModel)]="formData.startAt" class="form-control">
+        </div>
+        <div class="form-group flex-1">
+          <label>To</label>
+          <input type="datetime-local" [(ngModel)]="formData.endAt" class="form-control">
+        </div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="columns-container">
+      <div class="column-left">
+        <!-- Client Row -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Client <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input type="text" [(ngModel)]="formData.clientName" class="form-control" placeholder="EBS News (Default)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Commissioner Row -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Commissioner <span class="required">*</span></label>
+            <app-commissioner-autocomplete 
+              [commissionersList]="getFormattedCommissioners()"
+              [selectedCommissioner]="selectedCommissioner"
+              placeholder="D. Suica, Mediterranean"
+              (commissionerSelected)="onCommissionerSelected($event)"
+            ></app-commissioner-autocomplete>
+          </div>
+        </div>
+
+        <!-- Title Row -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Title <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <input type="text" [(ngModel)]="formData.title" class="form-control" 
+                     placeholder="{{ getTitlePlaceholder() }}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Description <span class="char-count">{{ formData.description.length }}/232</span></label>
+            <textarea [(ngModel)]="formData.description" class="form-control" rows="3"
+                      placeholder="Standing alongside Commissioner Henna Virkkunen during the Invent event..."></textarea>
+          </div>
+        </div>
+
+        <!-- Comment -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Comment <span class="char-count">{{ formData.comment.length }}/4000</span></label>
+            <textarea [(ngModel)]="formData.comment" class="form-control" rows="4"
+                      placeholder="1. You arrive at Brussels Airport at 08:45 and report to Room 4554..."></textarea>
+          </div>
+        </div>
+
+        <!-- P-Number Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <label>P-Number</label>
+            <div class="section-actions">
+              <button class="btn btn-outline" (click)="linkToPNumber(0)" [disabled]="formData.pNumbers.length === 0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                Linked to P-N
+              </button>
+              <button class="btn btn-primary" (click)="addPNumber()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                P-Number
+              </button>
+            </div>
+          </div>
+          
+          <div class="pnumber-list">
+            @for (pn of formData.pNumbers; track $index; let i = $index) {
+              <div class="pnumber-item">
+                <div class="pnumber-code">
+                  <div class="pnumber-code-display">
+                    {{ pn.code || 'P-000000' }}
+                  </div>
+                </div>
+                <div class="pnumber-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  </svg>
+                  <input type="text" [(ngModel)]="pn.title" class="form-control form-control-sm" 
+                         placeholder="Lorem ipsum dolor sit amet...">
+                </div>
+                <div class="pnumber-actions">
+                  <button class="icon-btn-sm" title="Edit" (click)="editPNumber(i)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button class="icon-btn-sm danger" (click)="removePNumber(i)" title="Delete">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            }
+            @if (formData.pNumbers.length === 0) {
+              <div class="empty-state">
+                <p>No P-Numbers linked. Click "+ P-Number" to add one.</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="column-right">
+        <!-- Locations & Services Section - Moved to top -->
+        <div class="form-section">
+          <div class="section-header">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Locations & Services</span>
+            </div>
+          </div>
+          <div class="section-content">
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>Rooms</label>
+                <app-room-autocomplete 
+                  [roomsList]="getFormattedRooms()"
+                  [selectedRoom]="selectedRoom"
+                  placeholder="Photo"
+                  (roomSelected)="onRoomSelected($event)"
+                ></app-room-autocomplete>
+              </div>
+              <div class="form-group flex-1">
+                <label>Locations <span class="required">*</span></label>
+                <app-location-autocomplete 
+                  [locationsList]="getFormattedLocations()"
+                  [selectedLocation]="selectedLocation"
+                  placeholder="Centre Culturel Brugel - Rue des Cerisiers 123, I..."
+                  (locationSelected)="onLocationSelected($event)"
+                ></app-location-autocomplete>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Internal Notes -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label>Internal Notes <span class="char-count">{{ formData.internalNotes.length }}/4000</span></label>
+            <textarea [(ngModel)]="formData.internalNotes" class="form-control" rows="2"
+                      placeholder="Notify Henna Virkkunen's cabinet attaché to communicate the speech..."></textarea>
+          </div>
+        </div>
+
+        <!-- Attached Files -->
+        <div class="form-section">
+          <div class="section-header">
+            <label>Attached Files</label>
+            @if (formData.attachments && formData.attachments.length > 0) {
+              <span class="file-count">
+                {{ formData.attachments.length }} file(s)
+              </span>
+            }
+          </div>
+          <div class="section-content">
+            <!-- Drag and Drop Area -->
+            <div class="file-upload-area" 
+                 (dragover)="onDragOver($event)" 
+                 (dragleave)="onDragLeave($event)" 
+                 (drop)="onDrop($event)">
+              <div class="upload-content">
+                <div class="upload-text">
+                  <p class="upload-title">Drag & drop files here</p>
+                  <p class="upload-subtitle">or <span class="upload-link" (click)="fileInput.click()">browse files</span></p>
+                </div>
+              </div>
+              <input #fileInput type="file" 
+                     class="file-input-hidden" 
+                     multiple 
+                     (change)="onFileSelected($event)">
+            </div>
+            
+            <!-- Display attached files -->
+            @if (formData.attachments && formData.attachments.length > 0) {
+              <div class="attached-files-list">
+                @for (file of formData.attachments; track $index; let i = $index) {
+                  <div class="attached-file-item">
+                    <div class="file-info">
+                      <span class="file-name">{{ file.fileName }}</span>
+                      <span class="file-size">{{ formatFileSize(file.fileSize) }}</span>
+                    </div>
+                    <div class="file-actions">
+                      <button class="icon-btn-sm" (click)="downloadFile(file)" title="Download">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                          <polyline points="7,10 12,15 17,10"/>
+                          <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                      </button>
+                      <button class="icon-btn-sm danger" (click)="removeAttachment(i)" title="Remove">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <line x1="18" y1="6" x2="6" y2="18"/>
+                          <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Resources Section -->
+        <div class="form-section collapsible">
+          <div class="section-header clickable" (click)="setSection(activeSection === 'resources' ? 'details' : 'resources')">
+            <div class="section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Resources</span>
+            </div>
+            <svg class="chevron" [class.rotated]="activeSection === 'resources'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          
+          @if (activeSection === 'resources') {
+            <div class="section-content">
+              @if (formData.staffAssignments.length > 0) {
+                <table class="resource-table">
+                  <thead>
+                    <tr>
+                      <th class="col-name">Name</th>
+                      <th class="col-role">Role</th>
+                      <th class="col-start">Start</th>
+                      <th class="col-end">End</th>
+                      <th class="col-actions"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (assignment of formData.staffAssignments; track $index; let i = $index) {
+                      <tr [class.selected]="selectedStaffIndex === i" 
+                          [class.selectable-row]="!hasUnsubmittedTimeAssignments()"
+                          (click)="selectStaffRow(i)">
+                        <td data-label="Name" class="col-name">
+                          <div class="staff-chip" [class.main]="assignment.isMain">
+                            @if (getStaffAvatar(assignment)) {
+                              <div class="chip-avatar">
+                                <img [src]="getStaffAvatar(assignment)" 
+                                     [alt]="assignment.staffName" 
+                                     class="avatar-img">
+                              </div>
+                            } @else {
+                              <div class="chip-avatar">
+                                <span class="avatar-initials">{{ getInitials(assignment.staffName) }}</span>
+                              </div>
+                            }
+                            <div class="chip-info">
+                              <span class="chip-name">{{ assignment.staffName }}</span>
+                            </div>
+                            <div class="chip-actions">
+                              <button class="icon-btn-sm" (click)="toggleMainStaff(i)" 
+                                      [title]="assignment.isMain ? 'Remove as main resource' : 'Set as main resource'">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+                                </svg>
+                              </button>
+                              <button class="icon-btn-sm remove-btn" (click)="removeStaffAssignment(i)" title="Remove">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Role" class="col-role">
+                          <div class="role-display-container">
+                            <span class="role-display">{{ assignment.roleName || 'No role' }}</span>
+                          </div>
+                        </td>
+                        <td data-label="Start" class="col-start">
+                          <div class="time-display-container">
+                            @if (assignment.isTimeSubmitted) {
+                              <span class="time-display">{{ assignment.startAt || 'Not set' }}</span>
+                            } @else {
+                              <input type="time" [(ngModel)]="assignment.startAt" class="form-control form-control-sm">
+                            }
+                          </div>
+                        </td>
+                        <td data-label="End" class="col-end">
+                          <div class="time-display-container">
+                            @if (assignment.isTimeSubmitted) {
+                              <span class="time-display">{{ assignment.endAt || 'Not set' }}</span>
+                            } @else {
+                              <input type="time" [(ngModel)]="assignment.endAt" class="form-control form-control-sm">
+                            }
+                          </div>
+                        </td>
+                        <td data-label="Actions" class="col-actions">
+                          @if (assignment.isTimeSubmitted) {
+                            <button class="icon-btn-sm" (click)="editAssignmentTime(i)" title="Edit Time">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                              </svg>
+                            </button>
+                          } @else {
+                            <button class="icon-btn-sm" (click)="removeStaffAssignment(i)" title="Remove">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                
+                <!-- Submit/Cancel buttons for time input -->
+                @if (hasUnsubmittedTimeAssignments()) {
+                  <div class="time-input-actions">
+                    @if (timeValidationError) {
+                      <div class="error-message">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="12" y1="8" x2="12" y2="12"></line>
+                          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        {{ timeValidationError }}
+                      </div>
+                    }
+                    <div class="action-buttons left-aligned">
+                      <button class="btn btn-text btn-sm" (click)="cancelTimeInput()">Cancel</button>
+                      <button class="btn btn-primary btn-sm submit-time-btn" (click)="submitTimeInput()">Submit</button>
+                    </div>
+                  </div>
+                }
+              }
+              
+              <div class="staff-autocomplete-section">
+                <div class="staff-input-container">
+                  <app-staff-autocomplete 
+                    [staffList]="availableStaff"
+                    [existingAssignments]="existingStaffIds"
+                    (staffSelected)="onStaffSelected($event)"
+                    placeholder="Type a Name or Role to assign resources">
+                  </app-staff-autocomplete>
+                  <button class="btn btn-primary btn-sm" 
+                          (click)="onReplaceStaff()" 
+                          [disabled]="selectedStaffIndex === null || formData.staffAssignments.length === 0"
+                          title="Replace selected staff">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                    </svg>
+                    Replace
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Footer -->
+  <div class="section-footer">
+    <div class="footer-actions" [class.has-delete]="workOrderId">
+      @if (workOrderId) {
+        <button class="btn btn-danger" (click)="confirmDelete()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          Delete
+        </button>
+      }
+      <div class="right-actions">
+        <button class="btn btn-text" (click)="onClose()">Cancel</button>
+        <button class="btn btn-primary" (click)="onSave()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resource List Modal -->
+  <app-resource-list-modal 
+    #resourceListModal
+    [isOpen]="showResourceListModal"
+    (close)="closeResourceListModal()"
+    (apply)="onResourceSelected($event)">
+  </app-resource-list-modal>
+</div>

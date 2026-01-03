@@ -1,0 +1,306 @@
+<div class="settings-page">
+  <div class="page-header">
+    <h1>Settings</h1>
+    <p>Manage your application preferences and configuration</p>
+  </div>
+
+  <div class="settings-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="settings-sidebar">
+      <nav class="settings-nav">
+        <button 
+          *ngFor="let tab of tabs" 
+          class="nav-tab"
+          [class.active]="activeTab === tab.id"
+          (click)="onTabChange(tab.id)"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path [attr.d]="getTabIcon(tab.icon)"/>
+          </svg>
+          {{ tab.name }}
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Settings Content -->
+    <main class="settings-content">
+      <!-- General Settings -->
+      <div class="settings-section" *ngIf="activeTab === 'general'">
+        <h2>General Settings</h2>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="site-name">Site Name</label>
+            <input 
+              type="text" 
+              id="site-name" 
+              [value]="settings.general.siteName"
+              (input)="onSettingChange('general', 'siteName', $any($event.target).value)"
+            />
+          </div>
+          
+          <div class="setting-item">
+            <label for="timezone">Timezone</label>
+            <select 
+              id="timezone"
+              (change)="onSettingChange('general', 'timezone', $any($event.target).value)"
+              [value]="settings.general.timezone"
+            >
+              <option value="UTC+7">UTC+7 (Bangkok)</option>
+              <option value="UTC+8">UTC+8 (Singapore)</option>
+              <option value="UTC+9">UTC+9 (Tokyo)</option>
+              <option value="UTC+0">UTC+0 (London)</option>
+              <option value="UTC-5">UTC-5 (New York)</option>
+            </select>
+          </div>
+          
+          <div class="setting-item">
+            <label for="language">Language</label>
+            <select 
+              id="language"
+              (change)="onSettingChange('general', 'language', $any($event.target).value)"
+              [value]="settings.general.language"
+            >
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="French">French</option>
+              <option value="German">German</option>
+              <option value="Japanese">Japanese</option>
+            </select>
+          </div>
+          
+          <div class="setting-item">
+            <label for="date-format">Date Format</label>
+            <select 
+              id="date-format"
+              (change)="onSettingChange('general', 'dateFormat', $any($event.target).value)"
+              [value]="settings.general.dateFormat"
+            >
+              <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+            </select>
+          </div>
+          
+          <div class="setting-item">
+            <label for="time-format">Time Format</label>
+            <select 
+              id="time-format"
+              (change)="onSettingChange('general', 'timeFormat', $any($event.target).value)"
+              [value]="settings.general.timeFormat"
+            >
+              <option value="12-hour">12-hour</option>
+              <option value="24-hour">24-hour</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notification Settings -->
+      <div class="settings-section" *ngIf="activeTab === 'notifications'">
+        <h2>Notification Preferences</h2>
+        <div class="settings-list">
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="email-notifications">Email Notifications</label>
+              <p>Receive email updates about your bookings and system events</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="email-notifications"
+                [checked]="settings.notifications.emailNotifications"
+                (change)="onSettingChange('notifications', 'emailNotifications', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="push-notifications">Push Notifications</label>
+              <p>Receive browser push notifications for real-time updates</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="push-notifications"
+                [checked]="settings.notifications.pushNotifications"
+                (change)="onSettingChange('notifications', 'pushNotifications', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="booking-reminders">Booking Reminders</label>
+              <p>Get reminded about upcoming bookings</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="booking-reminders"
+                [checked]="settings.notifications.bookingReminders"
+                (change)="onSettingChange('notifications', 'bookingReminders', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="weekly-reports">Weekly Reports</label>
+              <p>Receive weekly summary reports</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="weekly-reports"
+                [checked]="settings.notifications.weeklyReports"
+                (change)="onSettingChange('notifications', 'weeklyReports', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="system-updates">System Updates</label>
+              <p>Get notified about system maintenance and updates</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="system-updates"
+                [checked]="settings.notifications.systemUpdates"
+                (change)="onSettingChange('notifications', 'systemUpdates', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance Settings -->
+      <div class="settings-section" *ngIf="activeTab === 'appearance'">
+        <h2>Appearance</h2>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="theme">Theme</label>
+            <select 
+              id="theme"
+              (change)="onSettingChange('appearance', 'theme', $any($event.target).value)"
+              [value]="settings.appearance.theme"
+            >
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+          
+          <div class="setting-item">
+            <label for="primary-color">Primary Color</label>
+            <input 
+              type="color" 
+              id="primary-color"
+              [value]="settings.appearance.primaryColor"
+              (input)="onSettingChange('appearance', 'primaryColor', $any($event.target).value)"
+            />
+          </div>
+        </div>
+        
+        <div class="settings-list">
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="sidebar-collapsed">Collapse Sidebar by Default</label>
+              <p>Start with sidebar in collapsed state</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="sidebar-collapsed"
+                [checked]="settings.appearance.sidebarCollapsed"
+                (change)="onSettingChange('appearance', 'sidebarCollapsed', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="compact-mode">Compact Mode</label>
+              <p>Use more compact layout for better screen utilization</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="compact-mode"
+                [checked]="settings.appearance.compactMode"
+                (change)="onSettingChange('appearance', 'compactMode', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Settings -->
+      <div class="settings-section" *ngIf="activeTab === 'security'">
+        <h2>Security</h2>
+        <div class="settings-list">
+          <div class="setting-item toggle">
+            <div class="toggle-info">
+              <label for="2fa">Two-Factor Authentication</label>
+              <p>Add an extra layer of security to your account</p>
+            </div>
+            <label class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="2fa"
+                [checked]="settings.security.twoFactorAuth"
+                (change)="onSettingChange('security', 'twoFactorAuth', $any($event.target).checked)"
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <div class="setting-item">
+            <label for="session-timeout">Session Timeout (minutes)</label>
+            <input 
+              type="number" 
+              id="session-timeout"
+              [value]="settings.security.sessionTimeout"
+              (input)="onSettingChange('security', 'sessionTimeout', $any($event.target).value)"
+            />
+          </div>
+          
+          <div class="setting-item">
+            <label for="password-expiry">Password Expiry (days)</label>
+            <input 
+              type="number" 
+              id="password-expiry"
+              [value]="settings.security.passwordExpiry"
+              (input)="onSettingChange('security', 'passwordExpiry', $any($event.target).value)"
+            />
+          </div>
+          
+          <div class="setting-item">
+            <label for="login-attempts">Max Login Attempts</label>
+            <input 
+              type="number" 
+              id="login-attempts"
+              [value]="settings.security.loginAttempts"
+              (input)="onSettingChange('security', 'loginAttempts', $any($event.target).value)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="settings-actions">
+        <button class="primary-btn" (click)="saveSettings()">Save Changes</button>
+        <button class="secondary-btn" (click)="resetSettings()">Reset to Defaults</button>
+      </div>
+    </main>
+  </div>
+</div>

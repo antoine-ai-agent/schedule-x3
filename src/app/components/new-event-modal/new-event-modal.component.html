@@ -1,0 +1,85 @@
+<!-- Mobile Full-Screen Modal -->
+<div class="mobile-event-modal" [class.active]="isModalOpen" (click)="onBackdropClick($event)">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="modal-header">
+      <button class="header-btn cancel-btn" (click)="closeModal()">Cancel</button>
+      <h2 class="modal-title">New Event</h2>
+      <button class="header-btn add-btn" (click)="onAddEvent()">Add</button>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="modal-body">
+      <!-- Title Input -->
+      <div class="form-group">
+        <label for="event-title">Title</label>
+        <input 
+          type="text" 
+          id="event-title" 
+          class="form-input"
+          placeholder="Enter event title"
+          [(ngModel)]="eventData.title"
+        />
+      </div>
+
+      <!-- Event Date -->
+      <div class="form-group">
+        <label for="event-date">Event Date</label>
+        <input 
+          type="date" 
+          id="event-date" 
+          class="form-input"
+          [(ngModel)]="eventData.date"
+        />
+      </div>
+
+      <!-- Time Range -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start-time">Start Time</label>
+          <input 
+            type="time" 
+            id="start-time" 
+            class="form-input"
+            [(ngModel)]="eventData.startTime"
+          />
+        </div>
+        <div class="form-group">
+          <label for="end-time">End Time</label>
+          <input 
+            type="time" 
+            id="end-time" 
+            class="form-input"
+            [(ngModel)]="eventData.endTime"
+          />
+        </div>
+      </div>
+
+      <!-- Note Textarea -->
+      <div class="form-group">
+        <label for="event-note">Note</label>
+        <textarea 
+          id="event-note" 
+          class="form-textarea"
+          placeholder="Add notes about this event..."
+          rows="4"
+          [(ngModel)]="eventData.note"
+        ></textarea>
+      </div>
+
+      <!-- Remind Me Toggle -->
+      <div class="form-group">
+        <div class="toggle-container">
+          <label class="toggle-label">Remind Me</label>
+          <label class="toggle-switch">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="eventData.remindMe"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
