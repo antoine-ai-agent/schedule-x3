@@ -13,6 +13,7 @@ export interface CalendarEvent {
 export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month' | 'recap';
 export type SortOrder = 'newest' | 'oldest';
 export type LayoutMode = 'calendar' | 'list';
+export type GroupByField = 'none' | 'status' | 'resource' | 'date' | 'assignee';
 
 export interface DateRange {
   start: Date | null;

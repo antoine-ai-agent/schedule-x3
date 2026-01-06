@@ -24,17 +24,19 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   @Output() eventDuplicate = new EventEmitter<SchedulerEvent>();
   @Output() dateChange = new EventEmitter<Date>();
   @Output() dayClick = new EventEmitter<Date>();
+  @Output() resourceChange = new EventEmitter<string>();
   
   // Expose STATUS_CONFIG for template
   STATUS_CONFIG = STATUS_CONFIG;
   
-  // Tooltip state
-  tooltipEvent: SchedulerEvent | null = null;
-  tooltipPosition: { x: number; y: number } = { x: 0, y: 0 };
-  tooltipVisible = false;
-
+  // Internal state
   days: DayColumn[] = [];
   weekRange: WeekRange = { start: new Date(), end: new Date(), label: '' };
+  selectedMobileDay: string = ''; // Track selected day in mobile view
+  selectedResourceId: string = '';
+  tooltipPosition: { x: number; y: number } = { x: 0, y: 0 };
+  tooltipVisible = false;
+  tooltipEvent: SchedulerEvent | null = null;
 
   monthDays: Array<DayColumn & { inMonth: boolean }> = [];
   
@@ -66,11 +68,26 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.setupAlerts();
     this.calculateDays();
+    this.initializeSelectedMobileDay();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['currentDate'] || changes['viewMode']) {
       this.calculateDays();
+      this.initializeSelectedMobileDay();
+    }
+  }
+
+  private initializeSelectedMobileDay(): void {
+    // Set first day as selected by default, or today if it's in the range
+    if (this.days.length > 0) {
+      const todayDay = this.days.find(d => d.isToday);
+      this.selectedMobileDay = todayDay ? todayDay.dateStr : this.days[0].dateStr;
+    }
+
+    // Initialize selected resource
+    if (this.resources.length > 0 && !this.selectedResourceId) {
+      this.selectedResourceId = this.resources[0].id;
     }
   }
 
@@ -129,6 +146,7 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     } else if (this.viewMode === 'month') {
       const firstDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
       const lastDayOfMonth = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
+      const gridStart = this.getWeekStart(firstDayOfMonth);
 
       this.weekRange = {
         start: firstDayOfMonth,
@@ -136,6 +154,25 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
         label: this.currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
       };
 
+      // Fill monthDays for mobile calendar grid
+      this.monthDays = [];
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(gridStart);
+        date.setDate(gridStart.getDate() + i);
+        const dateStr = this.formatDateStr(date);
+
+        this.monthDays.push({
+          date,
+          dateStr,
+          dayName: date.toLocaleDateString('en-GB', { weekday: 'short' }),
+          dayNumber: date.getDate(),
+          isToday: date.getTime() === today.getTime(),
+          alert: this.dayAlerts[dateStr],
+          inMonth: date.getMonth() === this.currentDate.getMonth()
+        });
+      }
+
+      // Fill days for desktop month view
       this.days = [];
       const daysInMonth = lastDayOfMonth.getDate();
       for (let i = 1; i <= daysInMonth; i++) {
@@ -149,8 +186,6 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
           alert: this.dayAlerts[this.formatDateStr(date)]
         });
       }
-
-      this.monthDays = [];
     } else if (this.viewMode === 'bi-weekly') {
       const start = this.getWeekStart(this.currentDate);
       const end = new Date(start);
@@ -562,6 +597,45 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   // Click on day header to go to day view
   onDayHeaderClick(day: DayColumn): void {
     this.dayClick.emit(day.date);
+  }
+
+  // Click on mobile day tab (only update selection, don't change view)
+  onMobileDayTabClick(day: DayColumn): void {
+    this.selectedMobileDay = day.dateStr;
+  }
+
+  // Click on mobile calendar day (for monthly/recap view - switch to daily)
+  onMobileCalendarDayClick(day: DayColumn): void {
+    this.dayClick.emit(day.date);
+  }
+
+  // Handle resource change in mobile view
+  onResourceChange(resourceId: string): void {
+    this.selectedResourceId = resourceId;
+    this.resourceChange.emit(resourceId);
+  }
+
+  // Get selected mobile day for displaying events
+  getSelectedMobileDay(): string {
+    return this.selectedMobileDay || this.getCurrentDay();
+  }
+
+  // Get view mode label for mobile display
+  getViewModeLabel(): string {
+    switch (this.viewMode) {
+      case 'day':
+        return 'Daily';
+      case 'week':
+        return 'Weekly';
+      case 'bi-weekly':
+        return 'Bi-weekly';
+      case 'month':
+        return 'Monthly';
+      case 'recap':
+        return 'Recap';
+      default:
+        return 'Weekly';
+    }
   }
 
   // Drag and Drop

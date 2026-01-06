@@ -27,13 +27,53 @@ export interface SchedulerEvent {
   end: string;
   resourceId: string; // 'unassigned' or resource id
   status: EventStatus;
-  assignee?: string;
+  assignee?: string; // Legacy single assignee (backward compatibility)
   assigneeAvatar?: string;
+  staffAssignments?: Array<{
+    staffId: string;
+    staffName: string;
+    roleName: string;
+    isMain: boolean;
+    startAt: string;
+    endAt: string;
+    isTimeSubmitted?: boolean;
+    avatar?: string;
+  }>;
   description?: string;
   color?: string;
   workOrderId?: string; // UUID string
   workOrderCode?: string;
   client?: string;
+  genre?: string;
+  comment?: string;
+  internalNotes?: string;
+  attachments?: Array<{
+    id: string;
+    fileName: string;
+    url: string;
+  }>;
+  roomName?: string;
+  roomId?: string;
+  locationName?: string;
+  locationId?: string;
+  commissionerName?: string;
+  commissionerId?: string;
+  pNumbers?: Array<{
+    id: string;
+    code: string;
+    title: string;
+    isLinked: boolean;
+    titles?: Array<{ language: string; text: string }>;
+    descriptions?: Array<{ language: string; text: string }>;
+    belugaNumber?: string;
+    updateNumber?: boolean;
+    publishedInPortal?: boolean;
+    publishedInUpcoming?: boolean;
+    assignedResources?: string[];
+    placeholderLabel?: string;
+    cooperators?: Array<{ name: string; roleId: string; roleName: string }>;
+    notes?: Array<{ language: string; text: string }>;
+  }>;
 }
 
 export interface DayColumn {

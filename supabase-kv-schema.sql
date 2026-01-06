@@ -75,12 +75,16 @@ INSERT INTO kv_store (key, value) VALUES (
   '[
     {"id": "staff-1", "name": "Nina Paterson", "role": "Photographer", "email": "nina.paterson@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=nina", "active": true},
     {"id": "staff-2", "name": "Sigrid Johansson", "role": "Photographer", "email": "sigrid.johansson@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=sigrid", "active": true},
-    {"id": "staff-3", "name": "Astrid Lindgren", "role": "Editor", "email": "astrid.lindgren@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=astrid", "active": true},
+    {"id": "staff-3", "name": "Astrid Lindgren", "role": "Video Editor", "email": "astrid.lindgren@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=astrid", "active": true},
     {"id": "staff-4", "name": "Michael Schmidt", "role": "Director", "email": "michael.schmidt@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=michael", "active": true},
     {"id": "staff-5", "name": "Cyril Dumont", "role": "Sound Engineer", "email": "cyril.dumont@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=cyril", "active": true},
-    {"id": "staff-6", "name": "Rochelle", "role": "Photographer", "email": "rochelle@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=rochelle", "active": true},
+    {"id": "staff-6", "name": "Rochelle", "role": "Videographer", "email": "rochelle@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=rochelle", "active": true},
     {"id": "staff-7", "name": "Yang Mao", "role": "Photographer", "email": "yang.mao@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=yangmao", "active": true},
-    {"id": "staff-8", "name": "Mariana Ionescu", "role": "Cameraman", "email": "mariana.ionescu@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=mariana", "active": true}
+    {"id": "staff-8", "name": "Mariana Ionescu", "role": "Cameraman", "email": "mariana.ionescu@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=mariana", "active": true},
+    {"id": "staff-9", "name": "Pierre Dubois", "role": "Videographer", "email": "pierre.dubois@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=pierre", "active": true},
+    {"id": "staff-10", "name": "Elena Rodriguez", "role": "Lighting Technician", "email": "elena.rodriguez@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=elena", "active": true},
+    {"id": "staff-11", "name": "Thomas Anderson", "role": "Producer", "email": "thomas.anderson@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=thomas", "active": true},
+    {"id": "staff-12", "name": "Sophie Laurent", "role": "Technical Assistant", "email": "sophie.laurent@ec.europa.eu", "avatar": "https://i.pravatar.cc/150?u=sophie", "active": true}
   ]'::jsonb
 ) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 
@@ -133,7 +137,7 @@ INSERT INTO kv_store (key, value) VALUES (
       "location": {"id": "loc-1", "name": "Berlaymont"},
       "room": {"id": "room-1", "name": "Press Room"},
       "staffAssignments": [
-        {"staffId": "staff-6", "staffName": "Rochelle", "role": "Photographer", "isMain": true}
+        {"staffId": "staff-6", "staffName": "Rochelle", "role": "Videographer", "isMain": true}
       ],
       "personalities": [{"id": "pers-1", "name": "Commissioner Vestager", "role": "Subject"}],
       "pNumbers": [],
@@ -301,7 +305,7 @@ INSERT INTO kv_store (key, value) VALUES (
       "resourceId": "unassigned-video",
       "client": {"id": "client-2", "name": "DG COMM"},
       "staffAssignments": [
-        {"staffId": "staff-6", "staffName": "Rochelle", "role": "Cameraman", "isMain": true}
+        {"staffId": "staff-6", "staffName": "Rochelle", "role": "Videographer", "isMain": true}
       ],
       "personalities": [{"id": "pers-1", "name": "Commissioner Vestager", "role": "Subject"}],
       "pNumbers": [],
@@ -383,7 +387,7 @@ INSERT INTO kv_store (key, value) VALUES (
       "resourceId": "tv-studio-1",
       "client": {"id": "client-4", "name": "EBS News"},
       "staffAssignments": [
-        {"staffId": "staff-1", "staffName": "Nina Paterson", "role": "Cameraman", "isMain": true},
+        {"staffId": "staff-1", "staffName": "Nina Paterson", "role": "Videographer", "isMain": true},
         {"staffId": "staff-5", "staffName": "Cyril Dumont", "role": "Sound Engineer", "isMain": false}
       ],
       "personalities": [],
@@ -442,12 +446,21 @@ INSERT INTO kv_store (key, value) VALUES (
   'roles',
   '[
     {"id": "role-1", "code": "photographer", "label": "Photographer", "isMainRole": true},
-    {"id": "role-2", "code": "cameraman", "label": "Cameraman", "isMainRole": true},
-    {"id": "role-3", "code": "director", "label": "Director", "isMainRole": true},
-    {"id": "role-4", "code": "editor", "label": "Editor", "isMainRole": false},
-    {"id": "role-5", "code": "sound", "label": "Sound Engineer", "isMainRole": false},
-    {"id": "role-6", "code": "lighting", "label": "Lighting Technician", "isMainRole": false},
-    {"id": "role-7", "code": "assistant", "label": "Assistant", "isMainRole": false}
+    {"id": "role-2", "code": "videographer", "label": "Videographer", "isMainRole": true},
+    {"id": "role-3", "code": "cameraman", "label": "Cameraman", "isMainRole": true},
+    {"id": "role-4", "code": "director", "label": "Director", "isMainRole": true},
+    {"id": "role-5", "code": "producer", "label": "Producer", "isMainRole": true},
+    {"id": "role-6", "code": "sound_engineer", "label": "Sound Engineer", "isMainRole": false},
+    {"id": "role-7", "code": "lighting_technician", "label": "Lighting Technician", "isMainRole": false},
+    {"id": "role-8", "code": "video_editor", "label": "Video Editor", "isMainRole": false},
+    {"id": "role-9", "code": "technical_assistant", "label": "Technical Assistant", "isMainRole": false},
+    {"id": "role-10", "code": "production_assistant", "label": "Production Assistant", "isMainRole": false},
+    {"id": "role-11", "code": "broadcast_engineer", "label": "Broadcast Engineer", "isMainRole": false},
+    {"id": "role-12", "code": "journalist", "label": "Journalist", "isMainRole": false},
+    {"id": "role-13", "code": "presenter", "label": "Presenter", "isMainRole": false},
+    {"id": "role-14", "code": "graphic_designer", "label": "Graphic Designer", "isMainRole": false},
+    {"id": "role-15", "code": "web_developer", "label": "Web Developer", "isMainRole": false},
+    {"id": "role-16", "code": "social_media_manager", "label": "Social Media Manager", "isMainRole": false}
   ]'::jsonb
 ) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 

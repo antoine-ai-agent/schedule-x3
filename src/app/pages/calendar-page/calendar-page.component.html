@@ -1,4 +1,48 @@
 <div class="calendar-page">
+  <!-- Notification Toast -->
+  @if (notification()) {
+    <div class="notification-toast" [class]="'notification-' + notification()!.type">
+      <div class="notification-content">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          @if (notification()!.type === 'success') {
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          } @else if (notification()!.type === 'error') {
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+          } @else {
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          }
+        </svg>
+        <span>{{ notification()!.message }}</span>
+      </div>
+      <button class="notification-close" (click)="notification.set(null)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      </button>
+    </div>
+  }
+
+  <!-- Work Order Section - Full Coverage -->
+  @if (showWorkOrderSection()) {
+    <div class="work-order-section-full-coverage">
+      <app-work-order-section
+        #workOrderSection
+        [workOrderId]="selectedEvent()?.workOrderId"
+        [initialData]="modalFormData()"
+        [clients]="clients"
+        [commissioners]="commissioners"
+        [locations]="locations"
+        [rooms]="rooms"
+        [staff]="staff"
+        [roles]="roles"
+        [services]="services"
+        (close)="hideWorkOrderSection()"
+        (save)="onWorkOrderSave($event)"
+        (delete)="onWorkOrderDelete($event)"
+      ></app-work-order-section>
+    </div>
+  }
+
   <!-- Page Header -->
   <div class="page-header">
     <div class="page-header__left">
@@ -15,8 +59,8 @@
     </div>
   </div>
 
-  <!-- View Tabs (Photo / Video) -->
-  <div class="view-tabs">
+  <!-- View Tabs (Photo / Video) - Desktop Only -->
+  <div class="view-tabs desktop-only">
     <button 
       class="view-tab" 
       [class.active]="activeTab() === 'photo'"
@@ -177,7 +221,7 @@
             }
             
             <!-- Room Visibility -->
-            <div class="settings-row">
+            <div class="settings-row" (click)="toggleRoomVisibility()">
               <div class="settings-row-left">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -186,7 +230,7 @@
                 <span>Room Visibility</span>
               </div>
               <div class="settings-row-right">
-                <span class="settings-value">{{ getCurrentResources().length }} of {{ getCurrentResources().length }}</span>
+                <span class="settings-value">{{ visibleRoomsCount() }} of {{ totalRoomsCount() }}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
                 </svg>
@@ -210,7 +254,7 @@
             </div>
             
             <!-- Sort -->
-            <div class="settings-row">
+            <div class="settings-row" (click)="toggleSort()">
               <div class="settings-row-left">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/>
@@ -218,7 +262,23 @@
                 <span>Sort</span>
               </div>
               <div class="settings-row-right">
-                <span class="settings-value">2 active</span>
+                <span class="settings-value">{{ getSortLabel() }}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                </svg>
+              </div>
+            </div>
+            
+            <!-- Group By -->
+            <div class="settings-row" (click)="toggleGroupBy()">
+              <div class="settings-row-left">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-1.95.7-3.74 1.87-5.13L9 10v1c0 1.1.9 2 2 2v5.59c-3.95-.86-7-4.36-7-7.59zm14.13 5.13c-.45-.34-.96-.53-1.51-.53h-1.62v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.13 5.13z"/>
+                </svg>
+                <span>Group By</span>
+              </div>
+              <div class="settings-row-right">
+                <span class="settings-value">{{ getGroupByLabel() }}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
                 </svg>
@@ -261,16 +321,230 @@
           </div>
         </div>
       }
+      
+      <!-- Group By Dropdown -->
+      @if (showGroupBy()) {
+        <div class="dropdown-menu group-by-dropdown">
+          <div class="dropdown-header">
+            <h3>Group By</h3>
+            <button class="close-btn" (click)="closeAllDropdowns()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="dropdown-content">
+            <div class="group-by-options">
+              <button class="group-by-option" [class.active]="groupByField() === 'none'" (click)="setGroupByField('none')">None</button>
+              <button class="group-by-option" [class.active]="groupByField() === 'status'" (click)="setGroupByField('status')">Status</button>
+              <button class="group-by-option" [class.active]="groupByField() === 'resource'" (click)="setGroupByField('resource')">Resource</button>
+              <button class="group-by-option" [class.active]="groupByField() === 'date'" (click)="setGroupByField('date')">Date</button>
+              <button class="group-by-option" [class.active]="groupByField() === 'assignee'" (click)="setGroupByField('assignee')">Assignee</button>
+            </div>
+          </div>
+          <div class="dropdown-footer">
+            <button class="eui-button eui-button--secondary btn-sm" (click)="resetGroupBy()">Reset to None</button>
+          </div>
+        </div>
+      }
+      
+      <!-- Sort Dropdown -->
+      @if (showSort()) {
+        <div class="dropdown-menu sort-dropdown">
+          <div class="dropdown-header">
+            <h3>Sort By</h3>
+            <button class="close-btn" (click)="closeAllDropdowns()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="dropdown-content">
+            <div class="sort-options">
+              <button class="sort-option" [class.active]="sortField() === 'date'" (click)="setSortField('date')">
+                <span>Date</span>
+                @if (sortField() === 'date') {
+                  <span class="sort-direction">{{ sortDirection() === 'desc' ? '↓' : '↑' }}</span>
+                }
+              </button>
+              <button class="sort-option" [class.active]="sortField() === 'title'" (click)="setSortField('title')">
+                <span>Title</span>
+                @if (sortField() === 'title') {
+                  <span class="sort-direction">{{ sortDirection() === 'desc' ? '↓' : '↑' }}</span>
+                }
+              </button>
+              <button class="sort-option" [class.active]="sortField() === 'status'" (click)="setSortField('status')">
+                <span>Status</span>
+                @if (sortField() === 'status') {
+                  <span class="sort-direction">{{ sortDirection() === 'desc' ? '↓' : '↑' }}</span>
+                }
+              </button>
+              <button class="sort-option" [class.active]="sortField() === 'resource'" (click)="setSortField('resource')">
+                <span>Resource</span>
+                @if (sortField() === 'resource') {
+                  <span class="sort-direction">{{ sortDirection() === 'desc' ? '↓' : '↑' }}</span>
+                }
+              </button>
+              <button class="sort-option" [class.active]="sortField() === 'assignee'" (click)="setSortField('assignee')">
+                <span>Assignee</span>
+                @if (sortField() === 'assignee') {
+                  <span class="sort-direction">{{ sortDirection() === 'desc' ? '↓' : '↑' }}</span>
+                }
+              </button>
+            </div>
+          </div>
+          <div class="dropdown-footer">
+            <button class="eui-button eui-button--secondary btn-sm" (click)="resetSort()">Reset to Default</button>
+          </div>
+        </div>
+      }
+      
+      <!-- Room Visibility Dropdown -->
+      @if (showRoomVisibility()) {
+        <div class="dropdown-menu room-visibility-dropdown">
+          <div class="dropdown-header">
+            <h3>Room Visibility</h3>
+            <button class="close-btn" (click)="closeAllDropdowns()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="dropdown-content">
+            @for (room of roomVisibilityFilters(); track room.id) {
+              <div 
+                class="room-row" 
+                [class.selected]="room.visible"
+                (click)="toggleRoomVisibilityItem(room.id)"
+              >
+                <div class="room-info">
+                  <span class="room-name">{{ room.name }}</span>
+                </div>
+                <div class="room-checkbox">
+                  <svg *ngIf="room.visible" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                  </svg>
+                </div>
+              </div>
+            }
+          </div>
+          
+          <div class="dropdown-footer">
+            <button class="eui-button eui-button--secondary btn-sm" (click)="hideAllRooms()">Hide All</button>
+            <button class="eui-button eui-button--secondary btn-sm" (click)="showAllRooms()">Show All</button>
+          </div>
+        </div>
+      }
     </div>
   </div>
   
   <!-- Backdrop for dropdowns -->
-  @if (showViewSettings() || showStatusFilter() || showDatePicker()) {
+  @if (showViewSettings() || showStatusFilter() || showDatePicker() || showGroupBy() || showSort() || showRoomVisibility()) {
     <div class="dropdown-backdrop" (click)="closeAllDropdowns()"></div>
   }
 
+  <!-- Filter Chips - muncul ketika ada filter yang aktif -->
+  @if (hasActiveFilters()) {
+    <div class="filter-chips">
+      <!-- Search Chip -->
+      @if (searchQuery()) {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Search:</span>
+            <span class="chip-value">{{ searchQuery() }}</span>
+          </span>
+          <button class="chip-remove" (click)="clearSearch()" title="Clear search">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Date Range Chip -->
+      @if (hasCustomDateRange()) {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Date:</span>
+            <span class="chip-value">{{ getDateRangeChipText() }}</span>
+          </span>
+          <button class="chip-remove" (click)="resetDateRange()" title="Reset date range">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Status Filter Chips -->
+      @for (filter of getActiveFilters(); track filter.id) {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Status:</span>
+            <span class="chip-value">{{ filter.name }}</span>
+          </span>
+          <button class="chip-remove" (click)="removeFilterChip(filter.id)" title="Remove filter">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Group By Chip -->
+      @if (groupByField() !== 'none') {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Group By:</span>
+            <span class="chip-value">{{ getGroupByLabel() }}</span>
+          </span>
+          <button class="chip-remove" (click)="resetGroupBy()" title="Remove group by">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Sort Chip -->
+      @if (sortField() !== 'date' || sortDirection() !== 'desc') {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Sort:</span>
+            <span class="chip-value">{{ getSortLabel() }}</span>
+          </span>
+          <button class="chip-remove" (click)="resetSort()" title="Remove sort">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Room Visibility Chip -->
+      @if (hasHiddenRooms()) {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Hidden Rooms:</span>
+            <span class="chip-value">{{ getHiddenRoomsCount() }} hidden</span>
+          </span>
+          <button class="chip-remove" (click)="showAllRooms()" title="Show all rooms">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <button class="clear-all-btn" (click)="clearAllChips()">Clear all</button>
+    </div>
+  }
+
   <!-- Content Area -->
-  <div class="content-area">
+  <div class="content-area" [class.grouped-background]="groupByField() !== 'none'">
     @if (layoutMode() === 'calendar') {
       <!-- Calendar View -->
       <app-resource-scheduler
@@ -287,66 +561,267 @@
       ></app-resource-scheduler>
     } @else {
       <!-- List View -->
-      <div class="list-view">
-        <div class="list-header">
-          <div class="list-col col-status sortable" (click)="setSortField('status')">
-            Status
-            @if (listSortField() === 'status') {
-              <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
-            }
-          </div>
-          <div class="list-col col-title sortable" (click)="setSortField('title')">
-            Title
-            @if (listSortField() === 'title') {
-              <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
-            }
-          </div>
-          <div class="list-col col-date sortable" (click)="setSortField('date')">
-            Date
-            @if (listSortField() === 'date') {
-              <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
-            }
-          </div>
-          <div class="list-col col-time">Time</div>
-          <div class="list-col col-resource">Resource</div>
-          <div class="list-col col-assignee">Assignee</div>
-          <div class="list-col col-actions"></div>
-        </div>
-        <div class="list-body">
-          @for (event of getSortedEvents(); track event.id) {
-            <div class="list-row" (click)="onEventClick(event)">
-              <div class="list-col col-status">
-                <span class="status-badge" [class]="'status-' + event.status">
-                  {{ event.status }}
-                </span>
-              </div>
-              <div class="list-col col-title">
-                <span class="event-title">{{ event.title }}</span>
-                @if (event.client) {
-                  <span class="event-client">{{ event.client }}</span>
+      <div class="list-view" [class.grouped-view]="isGroupByEnabled()">
+        @if (isGroupByEnabled()) {
+          <!-- Grouped List View -->
+          <div class="grouped-list-container">
+            <!-- Single Table Header for All Groups -->
+            <div class="grouped-table-header" [attr.data-group]="groupByField()">
+              <!-- Date Header Section - aligned with date numbers -->
+              @if (groupByField() === 'date') {
+                <div class="date-header-section">
+                  <div class="event-col col-date">Date</div>
+                </div>
+              } @else if (groupByField() === 'assignee') {
+                <div class="date-header-section">
+                  <div class="event-col col-assignee">Assignee</div>
+                </div>
+              } @else if (groupByField() === 'resource') {
+                <div class="date-header-section">
+                  <div class="event-col col-resource">Resource</div>
+                </div>
+              } @else if (groupByField() === 'status') {
+                <div class="date-header-section">
+                  <div class="event-col col-status">Status</div>
+                </div>
+              }
+              
+              <!-- Content Header Section -->
+              <div class="content-header-section">
+                <div class="event-col col-title">Title</div>
+                @if (groupByField() !== 'date') {
+                  <div class="event-col col-date">Date</div>
                 }
-              </div>
-              <div class="list-col col-date">{{ formatListDate(event.start) }}</div>
-              <div class="list-col col-time">{{ formatListTime(event.start, event.end) }}</div>
-              <div class="list-col col-resource">{{ getResourceNameById(event.resourceId) }}</div>
-              <div class="list-col col-assignee">{{ event.assignee || '-' }}</div>
-              <div class="list-col col-actions">
-                <button class="action-btn" (click)="onEventDuplicate(event); $event.stopPropagation()" title="Duplicate">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
-                  </svg>
-                </button>
+                <div class="event-col col-time">Time</div>
+                @if (groupByField() !== 'assignee') {
+                  <div class="event-col col-assignee">Assignee</div>
+                }
+                @if (groupByField() !== 'status') {
+                  <div class="event-col col-status">Status</div>
+                }
+                @if (groupByField() !== 'resource') {
+                  <div class="event-col col-resource">Resource</div>
+                }
+                <div class="event-col col-actions">Action</div>
               </div>
             </div>
-          } @empty {
-            <div class="list-empty">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="#ccc">
-                <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
-              </svg>
-              <p>No events found</p>
-            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="grouped-content-area">
+
+          @if (groupByField() === 'date') {
+            <!-- Date-based Grouping -->
+            @for (dateGroup of getGroupedEventsByDate(); track dateGroup.formattedDate) {
+              <div class="date-group">
+                <!-- Date Header -->
+                <div class="date-header">
+                  <div class="date-header-left">
+                    <div class="day-number">{{ dateGroup.dayNumber }}</div>
+                    <div class="date-info">
+                      <h3 class="date-title">{{ formatGroupHeaderDate(dateGroup.date) }}</h3>
+                      <span class="event-count">{{ dateGroup.events.length }} event(s)</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Date Group Content Container -->
+                <div class="date-group-content">
+                  <!-- Alert Section -->
+                  @if (dateGroup.hasAlert && dateGroup.alertMessage) {
+                    <div class="alert-section">
+                      <div class="alert-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                        </svg>
+                        <span>{{ dateGroup.alertMessage }}</span>
+                      </div>
+                    </div>
+                  }
+                  
+                  <!-- Events List (without header) -->
+                  <div class="events-list">
+                    @if (dateGroup.events.length > 0) {
+                      <!-- Event Rows Only -->
+                      @for (event of dateGroup.events; track event.id) {
+                        <div class="event-row" [attr.data-group]="groupByField()" (click)="onEventClick(event)">
+                          <div class="event-col col-date" data-label="Date">{{ formatListDate(event.start) }}</div>
+                          <div class="event-col col-title" data-label="Title">
+                            <span class="event-title">{{ event.title }}</span>
+                            @if (event.client) {
+                              <span class="event-client">{{ event.client }}</span>
+                            }
+                          </div>
+                          <div class="event-col col-time" data-label="Time">{{ formatListTime(event.start, event.end) }}</div>
+                          <div class="event-col col-assignee" data-label="Assignee">{{ event.assignee || '-' }}</div>
+                          <div class="event-col col-status" data-label="Status">
+                            <span class="status-badge" [class]="'status-' + event.status">{{ getStatusLabel(event.status) }}</span>
+                          </div>
+                          <div class="event-col col-resource" data-label="Resource">{{ getResourceNameById(event.resourceId) }}</div>
+                          <div class="event-col col-actions" data-label="Actions">
+                            <button class="action-btn" (click)="onEventDuplicate(event); $event.stopPropagation()" title="Edit">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                              </svg>
+                            </button>
+                            <button class="action-btn" (click)="$event.stopPropagation()" title="More">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    } @else {
+                      <!-- Empty State -->
+                      <div class="empty-state">
+                        <p>There are no assignments on this date.</p>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <!-- Other Groupings (Status, Resource, Assignee) -->
+            @for (group of getGroupedEvents(); track group.key) {
+              <div class="date-group">
+                <!-- Group Header -->
+                <div class="date-header">
+                  <div class="date-header-left">
+                    <div class="group-info">
+                      <h3 class="date-title">{{ group.key }}</h3>
+                      <span class="event-count">{{ group.events.length }} event(s)</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Date Group Content Container -->
+                <div class="date-group-content">
+                  <!-- Events List (without header) -->
+                  <div class="events-list">
+                    @if (group.events.length > 0) {
+                      <!-- Event Rows Only -->
+                      @for (event of group.events; track event.id) {
+                        <div class="event-row" [attr.data-group]="groupByField()" (click)="onEventClick(event)">
+                          @if (groupByField() === 'date') {
+                            <div class="event-col col-date" data-label="Date">{{ formatListDate(event.start) }}</div>
+                          } @else if (groupByField() === 'assignee') {
+                            <div class="event-col col-assignee" data-label="Assignee">{{ event.assignee || '-' }}</div>
+                          } @else if (groupByField() === 'resource') {
+                            <div class="event-col col-resource" data-label="Resource">{{ getResourceNameById(event.resourceId) }}</div>
+                          } @else if (groupByField() === 'status') {
+                            <div class="event-col col-status" data-label="Status">
+                              <span class="status-badge" [class]="'status-' + event.status">{{ getStatusLabel(event.status) }}</span>
+                            </div>
+                          }
+                          <div class="event-col col-title" data-label="Title">
+                            <span class="event-title">{{ event.title }}</span>
+                            @if (event.client) {
+                              <span class="event-client">{{ event.client }}</span>
+                            }
+                          </div>
+                          @if (groupByField() !== 'date') {
+                            <div class="event-col col-date" data-label="Date">{{ formatListDate(event.start) }}</div>
+                          }
+                          <div class="event-col col-time" data-label="Time">{{ formatListTime(event.start, event.end) }}</div>
+                          @if (groupByField() !== 'assignee') {
+                            <div class="event-col col-assignee" data-label="Assignee">{{ event.assignee || '-' }}</div>
+                          }
+                          @if (groupByField() !== 'status') {
+                            <div class="event-col col-status" data-label="Status">
+                              <span class="status-badge" [class]="'status-' + event.status">{{ getStatusLabel(event.status) }}</span>
+                            </div>
+                          }
+                          @if (groupByField() !== 'resource') {
+                            <div class="event-col col-resource" data-label="Resource">{{ getResourceNameById(event.resourceId) }}</div>
+                          }
+                          <div class="event-col col-actions" data-label="Actions">
+                            <button class="action-btn" (click)="onEventDuplicate(event); $event.stopPropagation()" title="Edit">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                              </svg>
+                            </button>
+                            <button class="action-btn" (click)="$event.stopPropagation()" title="More">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    } @else {
+                      <!-- Empty State -->
+                      <div class="empty-state">
+                        <p>There are no assignments.</p>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
           }
-        </div>
+            </div>
+          </div>
+        } @else {
+          <!-- Regular List View -->
+          <div class="list-header">
+            <div class="list-col col-resource">Resource</div>
+            <div class="list-col col-title sortable" (click)="setSortField('title')">
+              Title
+              @if (listSortField() === 'title') {
+                <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
+              }
+            </div>
+            <div class="list-col col-date">Date</div>
+            <div class="list-col col-time">Time</div>
+            <div class="list-col col-assignee">Assignee</div>
+            <div class="list-col col-status sortable" (click)="setSortField('status')">
+              Status
+              @if (listSortField() === 'status') {
+                <span class="sort-indicator">{{ listSortDirection() === 'desc' ? '↓' : '↑' }}</span>
+              }
+            </div>
+            <div class="list-col col-actions">Action</div>
+          </div>
+          <div class="list-body">
+            @for (event of getSortedEvents(); track event.id) {
+              <div class="list-row" (click)="onEventClick(event)">
+                <div class="list-col col-resource" data-label="Resource">{{ getResourceNameById(event.resourceId) }}</div>
+                <div class="list-col col-title" data-label="Title">
+                  <span class="event-title">{{ event.title }}</span>
+                  @if (event.client) {
+                    <span class="event-client">{{ event.client }}</span>
+                  }
+                </div>
+                <div class="list-col col-date" data-label="Date">{{ formatListDate(event.start) }}</div>
+                <div class="list-col col-time" data-label="Time">{{ formatListTime(event.start, event.end) }}</div>
+                <div class="list-col col-assignee" data-label="Assignee">{{ event.assignee || '-' }}</div>
+                <div class="list-col col-status" data-label="Status">
+                  <span class="status-badge" [class]="'status-' + event.status">{{ getStatusLabel(event.status) }}</span>
+                </div>
+                <div class="list-col col-actions" data-label="Actions">
+                  <button class="action-btn" (click)="onEventDuplicate(event); $event.stopPropagation()" title="Edit">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                    </svg>
+                  </button>
+                  <button class="action-btn" (click)="$event.stopPropagation()" title="More">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <div class="list-empty">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="#ccc">
+                  <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+                </svg>
+                <p>No events found</p>
+              </div>
+            }
+          </div>
+        }
       </div>
     }
   </div>
@@ -366,14 +841,29 @@
       Save
     </button>
   </div>
+
+  <!-- Bottom Navigation Bar - Mobile Only -->
+  <div class="bottom-navbar mobile-only">
+    <button 
+      class="bottom-nav-item" 
+      [class.active]="activeTab() === 'photo'"
+      (click)="setActiveTab('photo')"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+      </svg>
+      <span>Photo</span>
+    </button>
+    <button 
+      class="bottom-nav-item"
+      [class.active]="activeTab() === 'video'"
+      (click)="setActiveTab('video')"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+      </svg>
+      <span>Video</span>
+    </button>
+  </div>
 </div>
 
-<!-- Work Order Edit Modal -->
-<app-work-order-modal
-  [isOpen]="isModalOpen()"
-  [workOrderId]="selectedEvent()?.workOrderId"
-  [initialData]="modalFormData()"
-  (close)="onModalClose()"
-  (save)="onModalSave($event)"
-  (delete)="onModalDelete($event)"
-></app-work-order-modal>

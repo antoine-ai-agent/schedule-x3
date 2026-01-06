@@ -1,0 +1,237 @@
+@if (_isOpen) {
+  <div class="resource-list-modal-overlay" (click)="onClose()">
+    <div class="resource-list-modal" (click)="$event.stopPropagation()">
+      
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h2 class="modal-title">Resource List</h2>
+        <button class="close-btn" (click)="onClose()" title="Close">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <div class="filter-columns">
+          
+          <!-- Left Column -->
+          <div class="filter-column">
+            <div class="form-group">
+              <label>Find</label>
+              <input type="text" 
+                     [(ngModel)]="filters.find" 
+                     (input)="onFindChange()"
+                     class="form-control" 
+                     placeholder="type the name">
+            </div>
+            
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" 
+                     [(ngModel)]="filters.location" 
+                     (input)="onLocationChange()"
+                     class="form-control" 
+                     value="Berlemont, Brussels">
+            </div>
+            
+            <div class="form-group">
+              <label>Level</label>
+              <div class="segmented-control">
+                <button type="button" 
+                        class="segment-btn" 
+                        [class.active]="filters.level === 1"
+                        (click)="onLevelChange(1)">Level 1</button>
+                <button type="button" 
+                        class="segment-btn" 
+                        [class.active]="filters.level === 2"
+                        (click)="onLevelChange(2)">Level 2</button>
+                <button type="button" 
+                        class="segment-btn" 
+                        [class.active]="filters.level === 3"
+                        (click)="onLevelChange(3)">Level 3</button>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" 
+                       [(ngModel)]="filters.availableOnly"
+                       (change)="onAvailableOnlyChange()"
+                       [checked]="filters.availableOnly">
+                <span class="checkbox-text">Available only</span>
+              </label>
+            </div>
+          </div>
+          
+          <!-- Right Column -->
+          <div class="filter-column">
+            <div class="form-group">
+              <label>Role</label>
+              <div class="multi-select-dropdown" [class.open]="roleDropdownOpen">
+                <div class="dropdown-trigger" (click)="toggleRoleDropdown()">
+                  @if (filters.roles.length > 0) {
+                    <div class="selected-items">
+                      @for (role of filters.roles; track role) {
+                        <span class="selected-item">
+                          {{ role }}
+                          <button class="remove-item" (click)="$event.stopPropagation(); removeRole(role)">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <line x1="18" y1="6" x2="6" y2="18"></line>
+                              <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                          </button>
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="placeholder">Select roles...</span>
+                  }
+                  <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+                @if (roleDropdownOpen) {
+                  <div class="dropdown-menu">
+                    @for (role of availableRoles; track role) {
+                      <div class="dropdown-item" 
+                           [class.selected]="filters.roles.includes(role)"
+                           (click)="addRole(role)">
+                        {{ role }}
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>Tags</label>
+              <div class="tag-input-container">
+                @if (filters.tags.length > 0) {
+                  <div class="tag-list">
+                    @for (tag of filters.tags; track tag) {
+                      <span class="tag">
+                        {{ tag }}
+                        <button class="remove-tag" (click)="removeTag(tag)">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                        </button>
+                      </span>
+                    }
+                  </div>
+                }
+                <input type="text" 
+                       [(ngModel)]="tagInput"
+                       (keydown.enter)="addTags()"
+                       class="form-control tag-input" 
+                       placeholder="Add Tags separated by comma">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <button class="btn btn-secondary btn-manage-users" (click)="onManageUsers()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                Manage Users
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Mode Switch -->
+      <div class="view-mode-section">
+        <div class="view-mode-tabs">
+          @for (mode of viewModes; track mode.value) {
+            <button type="button" 
+                    class="view-mode-tab" 
+                    [class.active]="viewMode === mode.value"
+                    (click)="setViewMode(mode.value)">
+              {{ mode.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Main Content - Resource Schedule Grid -->
+      <div class="main-content">
+        <div class="schedule-grid-container" #scheduleGridContainer>
+          <table class="schedule-grid">
+            <!-- Fixed Header -->
+            <thead class="fixed-header">
+              <tr>
+                <th class="fixed-column description">Description</th>
+                <th class="fixed-column role">Role</th>
+                @for (hour of timeSlots; track hour) {
+                  <th class="time-column">{{ hour }}</th>
+                }
+              </tr>
+            </thead>
+            
+            <!-- Scrollable Body -->
+            <tbody class="scrollable-body">
+              @for (resource of getFilteredResources(); track resource.id) {
+                <tr class="resource-row" 
+                    [class.selected]="selectedResource?.id === resource.id"
+                    (click)="selectResource(resource)">
+                  
+                  <!-- Fixed Columns -->
+                  <td class="fixed-column description">
+                    <div class="resource-info">
+                      @if (resource.avatar) {
+                        <img [src]="resource.avatar" [alt]="resource.name" class="resource-avatar">
+                      } @else {
+                        <div class="resource-avatar-placeholder">
+                          {{ resource.name.charAt(0) }}
+                        </div>
+                      }
+                      <span class="resource-name">{{ resource.name }}</span>
+                    </div>
+                  </td>
+                  <td class="fixed-column role">
+                    <span class="role-badge">{{ resource.role }}</span>
+                  </td>
+                  
+                  <!-- Time Slots -->
+                  @for (hour of timeSlots; track hour) {
+                    <td class="time-slot">
+                      <div class="time-slot-content">
+                        @for (booking of getBookingBlocksForTime(resource, parseInt(hour)); track booking.id) {
+                          <div class="booking-block" [style]="getBookingStyle(booking)">
+                            {{ booking.title }}
+                          </div>
+                        }
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer Action Bar -->
+      <div class="modal-footer">
+        <div class="footer-actions">
+          <button class="btn btn-secondary" (click)="onClose()">Close</button>
+          <button class="btn btn-primary" 
+                  (click)="onApply()"
+                  [disabled]="!selectedResource">
+            Apply
+          </button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+}

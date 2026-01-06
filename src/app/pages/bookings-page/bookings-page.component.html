@@ -1,0 +1,103 @@
+<div class="bookings-page">
+  <div class="page-header">
+    <h1>Bookings</h1>
+    <button class="primary-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+      </svg>
+      New Booking
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="status-filter">Status:</label>
+      <select id="status-filter" (change)="onFilterChange('status', $any($event.target).value)">
+        <option value="all">All Status</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="pending">Pending</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="room-filter">Room:</label>
+      <select id="room-filter" (change)="onFilterChange('room', $any($event.target).value)">
+        <option *ngFor="let room of rooms" [value]="room.id">{{ room.name }}</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="date-filter">Date Range:</label>
+      <select id="date-filter" (change)="onFilterChange('dateRange', $any($event.target).value)">
+        <option value="today">Today</option>
+        <option value="week">This Week</option>
+        <option value="month">This Month</option>
+        <option value="all">All Time</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="bookings-container">
+    <div class="bookings-table">
+      <div class="table-header">
+        <div class="table-cell">Booking Details</div>
+        <div class="table-cell">Room</div>
+        <div class="table-cell">Date & Time</div>
+        <div class="table-cell">Organizer</div>
+        <div class="table-cell">Attendees</div>
+        <div class="table-cell">Status</div>
+        <div class="table-cell">Actions</div>
+      </div>
+      
+      <div class="table-row" *ngFor="let booking of getFilteredBookings()">
+        <div class="table-cell">
+          <div class="booking-details">
+            <h4>{{ booking.title }}</h4>
+            <span class="booking-id">#{{ booking.id }}</span>
+          </div>
+        </div>
+        <div class="table-cell">{{ booking.room }}</div>
+        <div class="table-cell">
+          <div class="datetime">
+            <div class="date">{{ booking.date }}</div>
+            <div class="time">{{ booking.time }}</div>
+          </div>
+        </div>
+        <div class="table-cell">{{ booking.organizer }}</div>
+        <div class="table-cell">{{ booking.attendees }} people</div>
+        <div class="table-cell">
+          <span class="status-badge" [class]="getStatusClass(booking.status)">
+            {{ booking.status }}
+          </span>
+        </div>
+        <div class="table-cell">
+          <div class="action-buttons">
+            <button class="action-btn edit-btn" title="Edit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+              </svg>
+            </button>
+            <button class="action-btn delete-btn" title="Delete">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="getFilteredBookings().length === 0">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor" class="empty-icon">
+      <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+    </svg>
+    <h3>No bookings found</h3>
+    <p>Try adjusting your filters or create a new booking.</p>
+    <button class="primary-btn">Create New Booking</button>
+  </div>
+</div>
