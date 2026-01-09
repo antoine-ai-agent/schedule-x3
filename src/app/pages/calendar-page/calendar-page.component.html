@@ -24,7 +24,7 @@
 
   <!-- Work Order Section - Full Coverage -->
   @if (showWorkOrderSection()) {
-    <div class="work-order-section-full-coverage">
+    <div class="work-order-section-full-coverage" (click)="hideWorkOrderSection()">
       <app-work-order-section
         #workOrderSection
         [workOrderId]="selectedEvent()?.workOrderId"
@@ -39,6 +39,7 @@
         (close)="hideWorkOrderSection()"
         (save)="onWorkOrderSave($event)"
         (delete)="onWorkOrderDelete($event)"
+        (click)="$event.stopPropagation()"
       ></app-work-order-section>
     </div>
   }
