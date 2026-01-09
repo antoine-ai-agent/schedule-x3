@@ -144,7 +144,7 @@ export class CalendarPageComponent implements OnInit {
     return this.roomVisibilityFilters().length;
   });
   
-  // Computed: active person filter count
+  // Computed: active person filter count (number of checked persons)
   activePersonFilterCount = computed(() => {
     return this.personFilters().filter(p => p.visible).length;
   });
@@ -192,6 +192,7 @@ export class CalendarPageComponent implements OnInit {
     const query = this.searchQuery().toLowerCase();
     const enabledStatuses = this.statusFilters().filter(f => f.enabled).map(f => f.id);
     const visibilityFilters = this.roomVisibilityFilters();
+    const enabledPersons = this.personFilters().filter(f => f.visible).map(f => f.id);
     
     return events.filter(event => {
       // Search filter
@@ -207,9 +208,18 @@ export class CalendarPageComponent implements OnInit {
         matchesRoomVisibility = roomFilter ? roomFilter.visible : true;
       }
       
-      // If no filter is active, show all events (opt-in behavior)
+      // Person filter (similar to status filter - unchecked = show all, checked = filter)
+      let matchesPerson = true;
+      if (enabledPersons.length > 0) {
+        // Check if any staff assignment matches the selected persons
+        matchesPerson = event.staffAssignments?.some(sa => 
+          enabledPersons.includes(sa.staffId)
+        ) || false;
+      }
+      
+      // If no status filter is active, show all events (opt-in behavior)
       if (enabledStatuses.length === 0) {
-        return matchesSearch && matchesRoomVisibility;
+        return matchesSearch && matchesRoomVisibility && matchesPerson;
       }
       
       // Status filter (map event status to filter id)
@@ -224,7 +234,7 @@ export class CalendarPageComponent implements OnInit {
       const mappedStatus = statusMap[event.status] || event.status;
       const matchesStatus = enabledStatuses.includes(mappedStatus) || enabledStatuses.includes(event.status);
       
-      return matchesSearch && matchesStatus && matchesRoomVisibility;
+      return matchesSearch && matchesStatus && matchesRoomVisibility && matchesPerson;
     });
   });
 
@@ -1384,20 +1394,20 @@ export class CalendarPageComponent implements OnInit {
     const currentTab = this.activeTab();
     
     if (currentTab === 'photo') {
-      // Photo mode: show only photographers
+      // Photo mode: show only photographers (all unchecked by default)
       const photographers = this.staffList.filter(s => s.role === 'Photographer' && s.active);
       this.personFilters.set(photographers.map(p => ({
         id: p.id,
         name: p.name,
-        visible: true
+        visible: false
       })));
     } else {
-      // Video mode: show all staff except photographers
+      // Video mode: show all staff except photographers (all unchecked by default)
       const nonPhotographers = this.staffList.filter(s => s.role !== 'Photographer' && s.active);
       this.personFilters.set(nonPhotographers.map(p => ({
         id: p.id,
         name: p.name,
-        visible: true
+        visible: false
       })));
     }
   }
