@@ -87,6 +87,7 @@ export class CalendarPageComponent implements OnInit {
   showDatePicker = signal<boolean>(false);
   showLayoutToggle = signal<boolean>(false);
   showGroupBy = signal<boolean>(false);
+  reorderMode = signal<boolean>(false);
   groupByField = signal<GroupByField>('none');
   private groupByFirstTime = signal<boolean>(true);
   private lastGroupByState = signal<GroupByField>('none');
@@ -96,6 +97,10 @@ export class CalendarPageComponent implements OnInit {
   // Separate room visibility state for each tab
   private photoRoomVisibility = signal<RoomVisibilityFilter[]>([]);
   private videoRoomVisibility = signal<RoomVisibilityFilter[]>([]);
+  
+  // Custom resource order (stores resource IDs in desired order)
+  private photoResourceOrder = signal<string[]>([]);
+  private videoResourceOrder = signal<string[]>([]);
   
   // List view sorting
   listSortField = signal<'date' | 'title' | 'status'>('date');
@@ -172,6 +177,7 @@ export class CalendarPageComponent implements OnInit {
     const events = this.activeTab() === 'photo' ? this.photoEvents() : this.videoEvents();
     const query = this.searchQuery().toLowerCase();
     const enabledStatuses = this.statusFilters().filter(f => f.enabled).map(f => f.id);
+    const visibilityFilters = this.roomVisibilityFilters();
     
     return events.filter(event => {
       // Search filter
@@ -180,9 +186,16 @@ export class CalendarPageComponent implements OnInit {
         event.workOrderCode?.toLowerCase().includes(query) ||
         event.description?.toLowerCase().includes(query);
       
+      // Room visibility filter
+      let matchesRoomVisibility = true;
+      if (visibilityFilters.length > 0) {
+        const roomFilter = visibilityFilters.find(f => f.id === event.resourceId);
+        matchesRoomVisibility = roomFilter ? roomFilter.visible : true;
+      }
+      
       // If no filter is active, show all events (opt-in behavior)
       if (enabledStatuses.length === 0) {
-        return matchesSearch;
+        return matchesSearch && matchesRoomVisibility;
       }
       
       // Status filter (map event status to filter id)
@@ -197,7 +210,7 @@ export class CalendarPageComponent implements OnInit {
       const mappedStatus = statusMap[event.status] || event.status;
       const matchesStatus = enabledStatuses.includes(mappedStatus) || enabledStatuses.includes(event.status);
       
-      return matchesSearch && matchesStatus;
+      return matchesSearch && matchesStatus && matchesRoomVisibility;
     });
   });
 
@@ -672,7 +685,25 @@ export class CalendarPageComponent implements OnInit {
   }
 
   getCurrentResources(): Resource[] {
-    return this.visibleResources();
+    const resources = this.visibleResources();
+    
+    // If reorder mode is active or custom order exists, apply custom ordering
+    const customOrder = this.activeTab() === 'photo' 
+      ? this.photoResourceOrder() 
+      : this.videoResourceOrder();
+    
+    if (customOrder.length > 0) {
+      // Sort resources according to custom order
+      const ordered = customOrder
+        .map(id => resources.find(r => r.id === id))
+        .filter((r): r is Resource => r !== undefined);
+      
+      // Add any new resources that aren't in the custom order yet
+      const unordered = resources.filter(r => !customOrder.includes(r.id));
+      return [...ordered, ...unordered];
+    }
+    
+    return resources;
   }
 
   getCurrentEvents(): SchedulerEvent[] {
@@ -979,6 +1010,80 @@ export class CalendarPageComponent implements OnInit {
   resetGroupBy(): void {
     this.groupByField.set('none');
     this.closeAllDropdowns();
+  }
+
+  toggleReorderMode(): void {
+    this.reorderMode.update(v => !v);
+    this.showViewSettings.set(false);
+    this.showStatusFilter.set(false);
+    this.showDatePicker.set(false);
+    this.showRoomVisibility.set(false);
+    this.showGroupBy.set(false);
+    
+    // Initialize custom order if not set
+    if (this.reorderMode()) {
+      const currentOrder = this.activeTab() === 'photo' 
+        ? this.photoResourceOrder() 
+        : this.videoResourceOrder();
+      
+      if (currentOrder.length === 0) {
+        const resources = this.getCurrentResources();
+        const initialOrder = resources.map(r => r.id);
+        
+        if (this.activeTab() === 'photo') {
+          this.photoResourceOrder.set(initialOrder);
+        } else {
+          this.videoResourceOrder.set(initialOrder);
+        }
+      }
+    }
+  }
+  
+  // Reorder resources by drag & drop
+  onResourceReorder(fromIndex: number, toIndex: number): void {
+    const resources = this.getCurrentResources();
+    const reordered = [...resources];
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+    
+    const newOrder = reordered.map(r => r.id);
+    
+    if (this.activeTab() === 'photo') {
+      this.photoResourceOrder.set(newOrder);
+    } else {
+      this.videoResourceOrder.set(newOrder);
+    }
+  }
+  
+  // Drag & drop event handlers
+  private draggedIndex: number | null = null;
+  
+  onDragStart(event: DragEvent, index: number): void {
+    this.draggedIndex = index;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/html', (event.target as HTMLElement).innerHTML);
+    }
+    (event.target as HTMLElement).classList.add('dragging');
+  }
+  
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+  }
+  
+  onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();
+    if (this.draggedIndex !== null && this.draggedIndex !== dropIndex) {
+      this.onResourceReorder(this.draggedIndex, dropIndex);
+    }
+  }
+  
+  onDragEnd(event: DragEvent): void {
+    (event.target as HTMLElement).classList.remove('dragging');
+    this.draggedIndex = null;
   }
 
   getGroupByLabel(): string {
