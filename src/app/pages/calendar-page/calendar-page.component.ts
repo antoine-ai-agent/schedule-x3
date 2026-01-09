@@ -97,6 +97,10 @@ export class CalendarPageComponent implements OnInit {
   private photoRoomVisibility = signal<RoomVisibilityFilter[]>([]);
   private videoRoomVisibility = signal<RoomVisibilityFilter[]>([]);
   
+  // Person filter
+  showPersonFilter = signal<boolean>(false);
+  personFilters = signal<RoomVisibilityFilter[]>([]);
+  
   // Custom resource order (stores resource IDs in desired order)
   private photoResourceOrder = signal<string[]>([]);
   private videoResourceOrder = signal<string[]>([]);
@@ -138,6 +142,16 @@ export class CalendarPageComponent implements OnInit {
   // Computed: total rooms count
   totalRoomsCount = computed(() => {
     return this.roomVisibilityFilters().length;
+  });
+  
+  // Computed: active person filter count
+  activePersonFilterCount = computed(() => {
+    return this.personFilters().filter(p => p.visible).length;
+  });
+  
+  // Computed: total person count
+  totalPersonCount = computed(() => {
+    return this.personFilters().length;
   });
   
   // Computed: visible resources based on room visibility filters
@@ -740,6 +754,7 @@ export class CalendarPageComponent implements OnInit {
     this.showGroupBy.set(false);
     this.showSort.set(false);
     this.showRoomVisibility.set(false);
+    this.showPersonFilter.set(false);
   }
   
   setLayoutMode(mode: LayoutMode): void {
@@ -1347,6 +1362,68 @@ export class CalendarPageComponent implements OnInit {
       filters.map(f => ({ ...f, visible: false }))
     );
     this.saveRoomVisibilityState();
+  }
+  
+  // Person Filter methods
+  togglePersonFilter(): void {
+    this.showPersonFilter.update(v => !v);
+    this.showViewSettings.set(false);
+    this.showStatusFilter.set(false);
+    this.showDatePicker.set(false);
+    this.showGroupBy.set(false);
+    this.showSort.set(false);
+    this.showRoomVisibility.set(false);
+    
+    // Initialize person filters if not already done
+    if (this.personFilters().length === 0) {
+      this.initializePersonFilters();
+    }
+  }
+  
+  initializePersonFilters(): void {
+    const currentTab = this.activeTab();
+    
+    if (currentTab === 'photo') {
+      // Photo mode: show only photographers
+      const photographers = this.staffList.filter(s => s.role === 'Photographer' && s.active);
+      this.personFilters.set(photographers.map(p => ({
+        id: p.id,
+        name: p.name,
+        visible: true
+      })));
+    } else {
+      // Video mode: show all staff except photographers
+      const nonPhotographers = this.staffList.filter(s => s.role !== 'Photographer' && s.active);
+      this.personFilters.set(nonPhotographers.map(p => ({
+        id: p.id,
+        name: p.name,
+        visible: true
+      })));
+    }
+  }
+  
+  togglePersonFilterItem(personId: string): void {
+    this.personFilters.update(filters =>
+      filters.map(f => f.id === personId ? { ...f, visible: !f.visible } : f)
+    );
+  }
+  
+  hasHiddenPersons(): boolean {
+    const filters = this.personFilters();
+    return filters.length > 0 && filters.some(f => !f.visible);
+  }
+  
+  showAllPersons(): void {
+    this.personFilters.update(filters =>
+      filters.map(f => ({ ...f, visible: true }))
+    );
+    this.closeAllDropdowns();
+  }
+  
+  hideAllPersons(): void {
+    this.personFilters.update(filters =>
+      filters.map(f => ({ ...f, visible: false }))
+    );
   }
   
   private saveRoomVisibilityState(): void {

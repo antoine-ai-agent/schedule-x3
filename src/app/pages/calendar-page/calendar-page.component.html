@@ -222,14 +222,14 @@
               </div>
             }
             
-            <!-- Room Visibility -->
+            <!-- Resource Visibility -->
             <div class="settings-row" (click)="toggleRoomVisibility()">
               <div class="settings-row-left">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
                 </svg>
-                <span>Room Visibility</span>
+                <span>Resource Visibility</span>
               </div>
               <div class="settings-row-right">
                 <span class="settings-value">{{ visibleRoomsCount() }} of {{ totalRoomsCount() }}</span>
@@ -239,16 +239,32 @@
               </div>
             </div>
             
-            <!-- Filter -->
+            <!-- Filter by Status -->
             <div class="settings-row" (click)="toggleStatusFilter()">
               <div class="settings-row-left">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M4.25 5.61C6.27 8.2 10 13 10 13v6c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-6s3.73-4.8 5.75-7.39c.51-.66.04-1.61-.79-1.61H5.04c-.83 0-1.3.95-.79 1.61z"/>
                 </svg>
-                <span>Filter</span>
+                <span>Filter by Status</span>
               </div>
               <div class="settings-row-right">
                 <span class="settings-value">{{ activeFilterCount() }} active</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                </svg>
+              </div>
+            </div>
+            
+            <!-- Filter by Person -->
+            <div class="settings-row" (click)="togglePersonFilter()">
+              <div class="settings-row-left">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                </svg>
+                <span>Filter by Person</span>
+              </div>
+              <div class="settings-row-right">
+                <span class="settings-value">{{ activePersonFilterCount() }} of {{ totalPersonCount() }}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
                 </svg>
@@ -423,7 +439,7 @@
       @if (showRoomVisibility()) {
         <div class="dropdown-menu room-visibility-dropdown">
           <div class="dropdown-header">
-            <h3>Room Visibility</h3>
+            <h3>Resource Visibility</h3>
             <button class="close-btn" (click)="closeAllDropdowns()">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -456,11 +472,49 @@
           </div>
         </div>
       }
+      
+      <!-- Person Filter Dropdown -->
+      @if (showPersonFilter()) {
+        <div class="dropdown-menu room-visibility-dropdown">
+          <div class="dropdown-header">
+            <h3>Filter by Person</h3>
+            <button class="close-btn" (click)="closeAllDropdowns()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="dropdown-content">
+            @for (person of personFilters(); track person.id) {
+              <div 
+                class="room-row" 
+                [class.selected]="person.visible"
+                (click)="togglePersonFilterItem(person.id)"
+              >
+                <div class="room-info">
+                  <span class="room-name">{{ person.name }}</span>
+                </div>
+                <div class="room-checkbox">
+                  <svg *ngIf="person.visible" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                  </svg>
+                </div>
+              </div>
+            }
+          </div>
+          
+          <div class="dropdown-footer">
+            <button class="eui-button eui-button--secondary btn-sm" (click)="hideAllPersons()">Hide All</button>
+            <button class="eui-button eui-button--secondary btn-sm" (click)="showAllPersons()">Show All</button>
+          </div>
+        </div>
+      }
     </div>
   </div>
   
   <!-- Backdrop for dropdowns -->
-  @if (showViewSettings() || showStatusFilter() || showDatePicker() || showGroupBy() || showSort() || showRoomVisibility()) {
+  @if (showViewSettings() || showStatusFilter() || showDatePicker() || showGroupBy() || showSort() || showRoomVisibility() || showPersonFilter()) {
     <div class="dropdown-backdrop" (click)="closeAllDropdowns()"></div>
   }
 
