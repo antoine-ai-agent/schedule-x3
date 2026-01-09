@@ -348,8 +348,8 @@ export class CalendarPageComponent implements OnInit {
       staffAssignments: event.staffAssignments?.map(sa => ({
         staffId: sa.staffId,
         staffName: sa.staffName,
-        roleId: sa.roleName.toLowerCase().replace(/\s+/g, '-'),
-        roleName: sa.roleName,
+        roleId: sa.roleName ? sa.roleName.toLowerCase().replace(/\s+/g, '-') : '',
+        roleName: sa.roleName || '',
         isMain: sa.isMain,
         startAt: sa.startAt || this.convertToDateTimeLocal(event.start),
         endAt: sa.endAt || this.convertToDateTimeLocal(event.end),
