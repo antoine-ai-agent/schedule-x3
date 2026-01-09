@@ -308,12 +308,32 @@ export class CalendarPageComponent implements OnInit {
     const tab = this.activeTab();
     const events = tab === 'photo' ? this.photoEvents() : this.videoEvents();
     
+    // For photo events, update staff assignment when dropping on a new photographer
+    let updatedStaffAssignments = data.event.staffAssignments;
+    if (tab === 'photo' && data.newResourceId !== data.event.resourceId) {
+      // Find the new photographer
+      const newPhotographer = this.staffList.find(s => s.id === data.newResourceId);
+      if (newPhotographer) {
+        // Replace the photographer assignment
+        updatedStaffAssignments = [{
+          staffId: newPhotographer.id,
+          staffName: newPhotographer.name,
+          roleName: 'Photographer',
+          isMain: true,
+          startAt: data.newStart,
+          endAt: data.newEnd,
+          isTimeSubmitted: false
+        }];
+      }
+    }
+    
     // Update locally first (optimistic update)
     const updatedEvent: SchedulerEvent = {
       ...data.event,
       resourceId: data.newResourceId,
       start: data.newStart,
-      end: data.newEnd
+      end: data.newEnd,
+      staffAssignments: updatedStaffAssignments
     };
     
     const updatedEvents = events.map(e => 
