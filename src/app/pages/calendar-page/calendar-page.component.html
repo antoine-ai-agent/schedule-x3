@@ -269,22 +269,6 @@
               </div>
             </div>
             
-            <!-- Reorder Resources -->
-            <div class="settings-row" (click)="toggleReorderMode()">
-              <div class="settings-row-left">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                </svg>
-                <span>Reorder Resources</span>
-              </div>
-              <div class="settings-row-right">
-                <span class="settings-value">{{ reorderMode() ? 'On' : 'Off' }}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-                </svg>
-              </div>
-            </div>
-            
             <!-- Group By -->
             <div class="settings-row" (click)="toggleGroupBy()">
               <div class="settings-row-left">
@@ -295,6 +279,22 @@
               </div>
               <div class="settings-row-right">
                 <span class="settings-value">{{ getGroupByLabel() }}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                </svg>
+              </div>
+            </div>
+            
+            <!-- Reorder Resources -->
+            <div class="settings-row" (click)="toggleReorderMode()">
+              <div class="settings-row-left">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+                <span>Reorder Resources</span>
+              </div>
+              <div class="settings-row-right">
+                <span class="settings-value">{{ reorderMode() ? 'On' : 'Off' }}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
                 </svg>
@@ -354,9 +354,9 @@
             <div class="group-by-options">
               <button class="group-by-option" [class.active]="groupByField() === 'none'" (click)="setGroupByField('none')">None</button>
               <button class="group-by-option" [class.active]="groupByField() === 'status'" (click)="setGroupByField('status')">Status</button>
-              <button class="group-by-option" [class.active]="groupByField() === 'resource'" (click)="setGroupByField('resource')">Resource</button>
+              <button class="group-by-option" [class.active]="groupByField() === 'resource'" (click)="setGroupByField('resource')">Room</button>
               <button class="group-by-option" [class.active]="groupByField() === 'date'" (click)="setGroupByField('date')">Date</button>
-              <button class="group-by-option" [class.active]="groupByField() === 'assignee'" (click)="setGroupByField('assignee')">Assignee</button>
+              <button class="group-by-option" [class.active]="groupByField() === 'assignee'" (click)="setGroupByField('assignee')">Person</button>
             </div>
           </div>
           <div class="dropdown-footer">
