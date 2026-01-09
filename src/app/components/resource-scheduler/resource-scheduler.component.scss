@@ -542,13 +542,14 @@
   border-left: 3px solid #4CAF50;
   border-radius: 2px;
   background-color: #e8f5e9;
-  cursor: grab;
+  cursor: pointer;
   transition: all 0.2s ease;
   font-size: 11px;
 
   &:hover {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
     transform: translateY(-1px);
+    cursor: grab;
   }
 
   &:active {
@@ -713,7 +714,7 @@
   border-left: 4px solid #4CAF50;
   border-radius: 4px;
   background-color: #e8f5e9;
-  cursor: grab;
+  cursor: pointer;
   transition: box-shadow 0.2s ease;
   overflow: hidden;
   z-index: 5;
@@ -721,6 +722,7 @@
   &:hover {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     z-index: 6;
+    cursor: grab;
     
     .resize-handle {
       opacity: 1;
