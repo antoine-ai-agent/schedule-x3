@@ -39,28 +39,12 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "/assets"
-              },
-              {
-                "glob": "**/*",
-                "input": "node_modules/@ecl/preset-eu/dist/images",
-                "output": "/images"
-              },
-              {
-                "glob": "**/*",
-                "input": "node_modules/@ecl/preset-eu/dist/logos",
-                "output": "/logos"
               }
             ],
             "styles": [
-              "node_modules/@ecl/preset-eu/dist/styles/optional/ecl-reset.css",
-              "node_modules/@ecl/preset-eu/dist/styles/ecl-eu.css",
-              "node_modules/@ecl/preset-eu/dist/styles/optional/ecl-eu-utilities.css",
-              "node_modules/@schedule-x/theme-default/dist/index.css",
               "src/styles.scss"
             ],
-            "scripts": [
-              "node_modules/@ecl/preset-eu/dist/scripts/ecl-eu.js"
-            ]
+            "scripts": []
           },
           "configurations": {
             "production": {

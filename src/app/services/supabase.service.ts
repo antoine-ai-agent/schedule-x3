@@ -548,18 +548,46 @@ export class SupabaseService {
     
     // Return dummy data if no staff in database
     return [
-      { id: 'staff-1', name: 'Nina Paterson', role: 'Photographer', email: 'nina.paterson@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=nina', active: true },
-      { id: 'staff-2', name: 'Sigrid Johansson', role: 'Photographer', email: 'sigrid.johansson@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=sigrid', active: true },
-      { id: 'staff-3', name: 'Astrid Lindgren', role: 'Video Editor', email: 'astrid.lindgren@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=astrid', active: true },
-      { id: 'staff-4', name: 'Michael Schmidt', role: 'Director', email: 'michael.schmidt@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=michael', active: true },
-      { id: 'staff-5', name: 'Cyril Dumont', role: 'Sound Engineer', email: 'cyril.dumont@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=cyril', active: true },
-      { id: 'staff-6', name: 'Rochelle', role: 'Videographer', email: 'rochelle@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=rochelle', active: true },
-      { id: 'staff-7', name: 'Yang Mao', role: 'Photographer', email: 'yang.mao@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=yangmao', active: true },
-      { id: 'staff-8', name: 'Mariana Ionescu', role: 'Cameraman', email: 'mariana.ionescu@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=mariana', active: true },
-      { id: 'staff-9', name: 'Pierre Dubois', role: 'Videographer', email: 'pierre.dubois@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=pierre', active: true },
-      { id: 'staff-10', name: 'Elena Rodriguez', role: 'Lighting Technician', email: 'elena.rodriguez@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=elena', active: true },
-      { id: 'staff-11', name: 'Thomas Anderson', role: 'Producer', email: 'thomas.anderson@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=thomas', active: true },
-      { id: 'staff-12', name: 'Sophie Laurent', role: 'Technical Assistant', email: 'sophie.laurent@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=sophie', active: true }
+      // Photographers (at least 6)
+      { id: 'staff-1', name: 'Nina Paterson', role: 'Photographer', email: 'nina.paterson@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=nina', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-2', name: 'Sigrid Johansson', role: 'Photographer', email: 'sigrid.johansson@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=sigrid', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-3', name: 'Yang Mao', role: 'Photographer', email: 'yang.mao@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=yangmao', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-4', name: 'Marco Bellini', role: 'Photographer', email: 'marco.bellini@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=marco', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-5', name: 'Hans Müller', role: 'Photographer', email: 'hans.mueller@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=hans', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-6', name: 'Carmen García', role: 'Photographer', email: 'carmen.garcia@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=carmen', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-7', name: 'Piotr Kowalski', role: 'Photographer', email: 'piotr.kowalski@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=piotr', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      { id: 'staff-8', name: 'Amélie Dubois', role: 'Photographer', email: 'amelie.dubois@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=amelie', active: true, primaryRole: 'role-1', secondaryRoles: [] },
+      
+      // Cameramen
+      { id: 'staff-9', name: 'Mariana Ionescu', role: 'Cameraman', email: 'mariana.ionescu@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=mariana', active: true, primaryRole: 'role-2', secondaryRoles: [] },
+      { id: 'staff-10', name: 'Javier Martínez', role: 'Cameraman', email: 'javier.martinez@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=javier', active: true, primaryRole: 'role-2', secondaryRoles: [] },
+      { id: 'staff-11', name: 'Klaus Weber', role: 'Cameraman', email: 'klaus.weber@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=klaus', active: true, primaryRole: 'role-2', secondaryRoles: [] },
+      
+      // Directors
+      { id: 'staff-12', name: 'Michael Schmidt', role: 'Director', email: 'michael.schmidt@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=michael', active: true, primaryRole: 'role-3', secondaryRoles: [] },
+      { id: 'staff-13', name: 'Isabella Rossi', role: 'Director', email: 'isabella.rossi@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=isabella', active: true, primaryRole: 'role-3', secondaryRoles: [] },
+      
+      // Makeup Artists
+      { id: 'staff-14', name: 'Sophie Laurent', role: 'Makeup', email: 'sophie.laurent@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=sophie', active: true, primaryRole: 'role-4', secondaryRoles: [] },
+      { id: 'staff-15', name: 'Katarzyna Nowak', role: 'Makeup', email: 'katarzyna.nowak@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=katarzyna', active: true, primaryRole: 'role-4', secondaryRoles: [] },
+      
+      // Lighting Engineers
+      { id: 'staff-16', name: 'Elena Rodríguez', role: 'Lighting Engineer', email: 'elena.rodriguez@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=elena', active: true, primaryRole: 'role-5', secondaryRoles: [] },
+      { id: 'staff-17', name: 'Lukas Novák', role: 'Lighting Engineer', email: 'lukas.novak@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=lukas', active: true, primaryRole: 'role-5', secondaryRoles: [] },
+      
+      // Sound Engineers
+      { id: 'staff-18', name: 'Cyril Dumont', role: 'Sound Engineer', email: 'cyril.dumont@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=cyril', active: true, primaryRole: 'role-6', secondaryRoles: [] },
+      { id: 'staff-19', name: 'Andrea Bianchi', role: 'Sound Engineer', email: 'andrea.bianchi@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=andrea', active: true, primaryRole: 'role-6', secondaryRoles: [] },
+      
+      // Editors
+      { id: 'staff-20', name: 'Astrid Lindgren', role: 'Editor', email: 'astrid.lindgren@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=astrid', active: true, primaryRole: 'role-7', secondaryRoles: [] },
+      { id: 'staff-21', name: 'François Moreau', role: 'Editor', email: 'francois.moreau@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=francois', active: true, primaryRole: 'role-7', secondaryRoles: [] },
+      { id: 'staff-22', name: 'Petra Schneider', role: 'Editor', email: 'petra.schneider@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=petra', active: true, primaryRole: 'role-7', secondaryRoles: [] },
+      
+      // Assistants
+      { id: 'staff-23', name: 'Rochelle Martin', role: 'Assistant', email: 'rochelle.martin@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=rochelle', active: true, primaryRole: 'role-8', secondaryRoles: [] },
+      { id: 'staff-24', name: 'Viktor Petrov', role: 'Assistant', email: 'viktor.petrov@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=viktor', active: true, primaryRole: 'role-8', secondaryRoles: [] },
+      { id: 'staff-25', name: 'Lucia Fernández', role: 'Assistant', email: 'lucia.fernandez@ec.europa.eu', avatar: 'https://i.pravatar.cc/150?u=lucia', active: true, primaryRole: 'role-8', secondaryRoles: [] }
     ];
   }
 
@@ -571,22 +599,14 @@ export class SupabaseService {
     
     // Return dummy data if no roles in database
     return [
-      { id: 'role-1', name: 'Photographer' },
-      { id: 'role-2', name: 'Videographer' },
-      { id: 'role-3', name: 'Cameraman' },
-      { id: 'role-4', name: 'Director' },
-      { id: 'role-5', name: 'Producer' },
-      { id: 'role-6', name: 'Sound Engineer' },
-      { id: 'role-7', name: 'Lighting Technician' },
-      { id: 'role-8', name: 'Video Editor' },
-      { id: 'role-9', name: 'Technical Assistant' },
-      { id: 'role-10', name: 'Production Assistant' },
-      { id: 'role-11', name: 'Broadcast Engineer' },
-      { id: 'role-12', name: 'Journalist' },
-      { id: 'role-13', name: 'Presenter' },
-      { id: 'role-14', name: 'Graphic Designer' },
-      { id: 'role-15', name: 'Web Developer' },
-      { id: 'role-16', name: 'Social Media Manager' }
+      { id: 'role-1', name: 'Photographer', description: 'Photography specialist', active: true },
+      { id: 'role-2', name: 'Cameraman', description: 'Camera operator', active: true },
+      { id: 'role-3', name: 'Director', description: 'Production director', active: true },
+      { id: 'role-4', name: 'Makeup', description: 'Makeup artist', active: true },
+      { id: 'role-5', name: 'Lighting Engineer', description: 'Lighting specialist', active: true },
+      { id: 'role-6', name: 'Sound Engineer', description: 'Audio specialist', active: true },
+      { id: 'role-7', name: 'Editor', description: 'Video editor', active: true },
+      { id: 'role-8', name: 'Assistant', description: 'Production assistant', active: true }
     ];
   }
 
