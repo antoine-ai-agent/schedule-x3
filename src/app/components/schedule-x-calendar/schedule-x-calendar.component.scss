@@ -1,0 +1,10 @@
+.schedule-x-wrapper {
+  width: 100%;
+  height: 100%;
+  
+  ::ng-deep {
+    .sx__calendar-wrapper {
+      height: 100%;
+    }
+  }
+}

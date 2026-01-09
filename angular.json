@@ -39,25 +39,41 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@ecl/preset-eu/dist/images",
+                "output": "/images"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/@ecl/preset-eu/dist/logos",
+                "output": "/logos"
               }
             ],
             "styles": [
+              "node_modules/@ecl/preset-eu/dist/styles/optional/ecl-reset.css",
+              "node_modules/@ecl/preset-eu/dist/styles/ecl-eu.css",
+              "node_modules/@ecl/preset-eu/dist/styles/optional/ecl-eu-utilities.css",
+              "node_modules/@schedule-x/theme-default/dist/index.css",
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [
+              "node_modules/@ecl/preset-eu/dist/scripts/ecl-eu.js"
+            ]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "32kB",
-                  "maximumError": "64kB"
+                  "maximumWarning": "64kB",
+                  "maximumError": "128kB"
                 }
               ],
               "outputHashing": "all"
