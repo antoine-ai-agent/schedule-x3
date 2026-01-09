@@ -1,21 +1,33 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Resource, ResourceType, SchedulerEvent } from '../models/resource.model';
+import { TeamService } from './team.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ResourceService {
+  private teamService = inject(TeamService);
   
-  getPhotoResources(): Resource[] {
-    return [
-      { id: 'unassigned', name: 'Unassigned', type: 'photo', order: 0 },
-      { id: 'photo-1', name: 'Photograph 1', type: 'photo', order: 1 },
-      { id: 'photo-2', name: 'Photograph 2', type: 'photo', order: 2 },
-      { id: 'photo-3', name: 'Photograph 3', type: 'photo', order: 3 },
-      { id: 'photo-4', name: 'Photograph 4', type: 'photo', order: 4 },
-      { id: 'photo-5', name: 'Photograph 5', type: 'photo', order: 5 },
-      { id: 'photo-6', name: 'Photograph 6', type: 'photo', order: 6 },
+  async getPhotoResources(): Promise<Resource[]> {
+    // Charger les photographes réels depuis la base de données
+    const photographers = await this.teamService.getPhotographers();
+    
+    // Créer les ressources avec les vrais noms
+    const photoResources: Resource[] = [
+      { id: 'unassigned', name: 'Unassigned', type: 'photo', order: 0 }
     ];
+    
+    // Ajouter les photographes réels
+    photographers.forEach((photographer, index) => {
+      photoResources.push({
+        id: photographer.id,
+        name: photographer.name,
+        type: 'photo',
+        order: index + 1
+      });
+    });
+    
+    return photoResources;
   }
 
   getVideoResources(): Resource[] {

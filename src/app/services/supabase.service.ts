@@ -135,6 +135,28 @@ export class SupabaseService {
   // =============================================
 
   async getResources(type?: string): Promise<Resource[]> {
+    // Pour les ressources photo, charger les photographes réels depuis la base de données
+    if (type === 'photo') {
+      const staff = await this.getStaff();
+      const photographers = staff.filter(s => s.role === 'Photographer' && s.active);
+      
+      const photoResources: Resource[] = [
+        { id: 'unassigned', name: 'Unassigned', type: 'photo', order: 0 }
+      ];
+      
+      photographers.forEach((photographer, index) => {
+        photoResources.push({
+          id: photographer.id,
+          name: photographer.name,
+          type: 'photo',
+          order: index + 1
+        });
+      });
+      
+      return photoResources;
+    }
+    
+    // Pour les autres types (video, etc.), utiliser la collection resources
     const resources = await this.getCollection<any>('resources');
 
     let filtered = resources;
