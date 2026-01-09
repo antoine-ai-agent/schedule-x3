@@ -494,6 +494,9 @@
               >
                 <div class="room-info">
                   <span class="room-name">{{ person.name }}</span>
+                  @if (activeTab() === 'video' && person.role) {
+                    <span class="room-role">{{ person.role }}</span>
+                  }
                 </div>
                 <div class="room-checkbox">
                   <svg *ngIf="person.visible" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">

@@ -23,6 +23,7 @@ export interface RoomVisibilityFilter {
   id: string;
   name: string;
   visible: boolean;
+  role?: string; // Optional role for person filters in video mode
 }
 
 @Component({
@@ -299,6 +300,8 @@ export class CalendarPageComponent implements OnInit {
     this.activeTab.set(tab);
     // Reinitialize room visibility filters for the new tab
     this.initializeRoomVisibilityFilters();
+    // Reinitialize person filters for the new tab
+    this.personFilters.set([]);
   }
 
   async onEventDrop(data: { event: SchedulerEvent; newResourceId: string; newStart: string; newEnd: string }): Promise<void> {
@@ -1402,12 +1405,13 @@ export class CalendarPageComponent implements OnInit {
         visible: false
       })));
     } else {
-      // Video mode: show all staff except photographers (all unchecked by default)
+      // Video mode: show all staff except photographers (all unchecked by default) with roles
       const nonPhotographers = this.staffList.filter(s => s.role !== 'Photographer' && s.active);
       this.personFilters.set(nonPhotographers.map(p => ({
         id: p.id,
         name: p.name,
-        visible: false
+        visible: false,
+        role: p.role // Include role for video mode
       })));
     }
   }
