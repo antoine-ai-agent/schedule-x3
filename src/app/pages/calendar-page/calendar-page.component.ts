@@ -102,6 +102,10 @@ export class CalendarPageComponent implements OnInit {
   showPersonFilter = signal<boolean>(false);
   personFilters = signal<RoomVisibilityFilter[]>([]);
   
+  // Commissioner filter
+  showCommissionerFilter = signal<boolean>(false);
+  commissionerFilters = signal<RoomVisibilityFilter[]>([]);
+  
   // Custom resource order (stores resource IDs in desired order)
   private photoResourceOrder = signal<string[]>([]);
   private videoResourceOrder = signal<string[]>([]);
@@ -194,6 +198,7 @@ export class CalendarPageComponent implements OnInit {
     const enabledStatuses = this.statusFilters().filter(f => f.enabled).map(f => f.id);
     const visibilityFilters = this.roomVisibilityFilters();
     const enabledPersons = this.personFilters().filter(f => f.visible).map(f => f.id);
+    const enabledCommissioners = this.commissionerFilters().filter(f => f.visible).map(f => f.id);
     
     return events.filter(event => {
       // Search filter
@@ -218,9 +223,15 @@ export class CalendarPageComponent implements OnInit {
         ) || false;
       }
       
+      // Commissioner filter (unchecked = show all, checked = filter)
+      let matchesCommissioner = true;
+      if (enabledCommissioners.length > 0) {
+        matchesCommissioner = event.commissionerId ? enabledCommissioners.includes(event.commissionerId) : false;
+      }
+      
       // If no status filter is active, show all events (opt-in behavior)
       if (enabledStatuses.length === 0) {
-        return matchesSearch && matchesRoomVisibility && matchesPerson;
+        return matchesSearch && matchesRoomVisibility && matchesPerson && matchesCommissioner;
       }
       
       // Status filter (map event status to filter id)
@@ -235,7 +246,7 @@ export class CalendarPageComponent implements OnInit {
       const mappedStatus = statusMap[event.status] || event.status;
       const matchesStatus = enabledStatuses.includes(mappedStatus) || enabledStatuses.includes(event.status);
       
-      return matchesSearch && matchesStatus && matchesRoomVisibility && matchesPerson;
+      return matchesSearch && matchesStatus && matchesRoomVisibility && matchesPerson && matchesCommissioner;
     });
   });
 
@@ -788,6 +799,7 @@ export class CalendarPageComponent implements OnInit {
     this.showSort.set(false);
     this.showRoomVisibility.set(false);
     this.showPersonFilter.set(false);
+    this.showCommissionerFilter.set(false);
   }
   
   setLayoutMode(mode: LayoutMode): void {
@@ -977,14 +989,16 @@ export class CalendarPageComponent implements OnInit {
     );
   }
   
-  // Check if any filter is active (search, date, status, group by, sort, or room visibility)
+  // Check if any filter is active (search, date, status, group by, sort, room visibility, person, or commissioner)
   hasActiveFilters(): boolean {
     return !!this.searchQuery() || 
            this.hasCustomDateRange() || 
            this.getActiveFilters().length > 0 || 
            this.groupByField() !== 'none' ||
            (this.sortField() !== 'date' || this.sortDirection() !== 'desc') ||
-           this.hasHiddenRooms();
+           this.hasHiddenRooms() ||
+           this.getActivePersonFilters().length > 0 ||
+           this.getActiveCommissionerFilters().length > 0;
   }
   
   // Clear search query
@@ -1030,6 +1044,8 @@ export class CalendarPageComponent implements OnInit {
     this.resetGroupBy();
     this.resetSort();
     this.showAllRooms();
+    this.hideAllPersons();
+    this.hideAllCommissioners();
   }
 
   // Group By methods
@@ -1454,8 +1470,66 @@ export class CalendarPageComponent implements OnInit {
     this.closeAllDropdowns();
   }
   
+  getActivePersonFilters(): RoomVisibilityFilter[] {
+    return this.personFilters().filter(f => f.visible);
+  }
+  
   hideAllPersons(): void {
     this.personFilters.update(filters =>
+      filters.map(f => ({ ...f, visible: false }))
+    );
+  }
+  
+  // Commissioner filter methods
+  toggleCommissionerFilter(): void {
+    this.showCommissionerFilter.update(v => !v);
+    this.showViewSettings.set(false);
+    this.showStatusFilter.set(false);
+    this.showDatePicker.set(false);
+    this.showRoomVisibility.set(false);
+    this.showPersonFilter.set(false);
+    
+    if (this.showCommissionerFilter() && this.commissionerFilters().length === 0) {
+      this.initializeCommissionerFilters();
+    }
+  }
+  
+  initializeCommissionerFilters(): void {
+    const commissioners = this.commissionersList.map(c => ({
+      id: c.id,
+      name: c.name,
+      visible: false
+    }));
+    this.commissionerFilters.set(commissioners);
+  }
+  
+  toggleCommissionerFilterItem(commissionerId: string): void {
+    this.commissionerFilters.update(filters =>
+      filters.map(f => f.id === commissionerId ? { ...f, visible: !f.visible } : f)
+    );
+  }
+  
+  getActiveCommissionerFilters(): RoomVisibilityFilter[] {
+    return this.commissionerFilters().filter(f => f.visible);
+  }
+  
+  activeCommissionerFilterCount = computed(() => this.getActiveCommissionerFilters().length);
+  totalCommissionerCount = computed(() => this.commissionerFilters().length);
+  
+  hasHiddenCommissioners(): boolean {
+    const filters = this.commissionerFilters();
+    return filters.length > 0 && filters.some(f => !f.visible);
+  }
+  
+  showAllCommissioners(): void {
+    this.commissionerFilters.update(filters =>
+      filters.map(f => ({ ...f, visible: true }))
+    );
+    this.closeAllDropdowns();
+  }
+  
+  hideAllCommissioners(): void {
+    this.commissionerFilters.update(filters =>
       filters.map(f => ({ ...f, visible: false }))
     );
   }

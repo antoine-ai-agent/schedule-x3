@@ -271,37 +271,57 @@
               </div>
             </div>
             
-            <!-- Sort -->
-            <div class="settings-row" (click)="toggleSort()">
+            <!-- Filter by Commissioner -->
+            <div class="settings-row" (click)="toggleCommissionerFilter()">
               <div class="settings-row-left">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/>
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
                 </svg>
-                <span>Sort</span>
+                <span>Filter by Commissioner</span>
               </div>
               <div class="settings-row-right">
-                <span class="settings-value">{{ getSortLabel() }}</span>
+                <span class="settings-value">{{ activeCommissionerFilterCount() }} active</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
                 </svg>
               </div>
             </div>
             
-            <!-- Group By -->
-            <div class="settings-row" (click)="toggleGroupBy()">
-              <div class="settings-row-left">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-1.95.7-3.74 1.87-5.13L9 10v1c0 1.1.9 2 2 2v5.59c-3.95-.86-7-4.36-7-7.59zm14.13 5.13c-.45-.34-.96-.53-1.51-.53h-1.62v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.13 5.13z"/>
-                </svg>
-                <span>Group By</span>
+            <!-- Sort - Only show in List view -->
+            @if (layoutMode() === 'list') {
+              <div class="settings-row" (click)="toggleSort()">
+                <div class="settings-row-left">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/>
+                  </svg>
+                  <span>Sort</span>
+                </div>
+                <div class="settings-row-right">
+                  <span class="settings-value">{{ getSortLabel() }}</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                  </svg>
+                </div>
               </div>
-              <div class="settings-row-right">
-                <span class="settings-value">{{ getGroupByLabel() }}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-                </svg>
+            }
+            
+            <!-- Group By - Only show in List view -->
+            @if (layoutMode() === 'list') {
+              <div class="settings-row" (click)="toggleGroupBy()">
+                <div class="settings-row-left">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-1.95.7-3.74 1.87-5.13L9 10v1c0 1.1.9 2 2 2v5.59c-3.95-.86-7-4.36-7-7.59zm14.13 5.13c-.45-.34-.96-.53-1.51-.53h-1.62v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.13 5.13z"/>
+                  </svg>
+                  <span>Group By</span>
+                </div>
+                <div class="settings-row-right">
+                  <span class="settings-value">{{ getGroupByLabel() }}</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                  </svg>
+                </div>
               </div>
-            </div>
+            }
             
             <!-- Reorder Resources -->
             <div class="settings-row" (click)="toggleReorderMode()">
@@ -513,11 +533,49 @@
           </div>
         </div>
       }
+      
+      <!-- Commissioner Filter Dropdown -->
+      @if (showCommissionerFilter()) {
+        <div class="dropdown-menu room-visibility-dropdown">
+          <div class="dropdown-header">
+            <h3>Filter by Commissioner</h3>
+            <button class="close-btn" (click)="closeAllDropdowns()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="dropdown-content">
+            @for (commissioner of commissionerFilters(); track commissioner.id) {
+              <div 
+                class="room-row" 
+                [class.selected]="commissioner.visible"
+                (click)="toggleCommissionerFilterItem(commissioner.id)"
+              >
+                <div class="room-info">
+                  <span class="room-name">{{ commissioner.name }}</span>
+                </div>
+                <div class="room-checkbox">
+                  <svg *ngIf="commissioner.visible" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                  </svg>
+                </div>
+              </div>
+            }
+          </div>
+          
+          <div class="dropdown-footer">
+            <button class="eui-button eui-button--secondary btn-sm" (click)="hideAllCommissioners()">Hide All</button>
+            <button class="eui-button eui-button--secondary btn-sm" (click)="showAllCommissioners()">Show All</button>
+          </div>
+        </div>
+      }
     </div>
   </div>
   
   <!-- Backdrop for dropdowns -->
-  @if (showViewSettings() || showStatusFilter() || showDatePicker() || showGroupBy() || showSort() || showRoomVisibility() || showPersonFilter()) {
+  @if (showViewSettings() || showStatusFilter() || showDatePicker() || showGroupBy() || showSort() || showRoomVisibility() || showPersonFilter() || showCommissionerFilter()) {
     <div class="dropdown-backdrop" (click)="closeAllDropdowns()"></div>
   }
 
@@ -607,6 +665,36 @@
             <span class="chip-value">{{ getHiddenRoomsCount() }} hidden</span>
           </span>
           <button class="chip-remove" (click)="showAllRooms()" title="Show all rooms">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Person Filter Chips -->
+      @for (person of getActivePersonFilters(); track person.id) {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Person:</span>
+            <span class="chip-value">{{ person.name }}</span>
+          </span>
+          <button class="chip-remove" (click)="togglePersonFilterItem(person.id)" title="Remove filter">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+      }
+      
+      <!-- Commissioner Filter Chips -->
+      @for (commissioner of getActiveCommissionerFilters(); track commissioner.id) {
+        <div class="filter-chip">
+          <span class="chip-text">
+            <span class="chip-prefix">Commissioner:</span>
+            <span class="chip-value">{{ commissioner.name }}</span>
+          </span>
+          <button class="chip-remove" (click)="toggleCommissionerFilterItem(commissioner.id)" title="Remove filter">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
             </svg>
