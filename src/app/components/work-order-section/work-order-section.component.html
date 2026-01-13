@@ -39,9 +39,7 @@
           <label>Status</label>
           <div class="status-dropdown-container">
             <button type="button" class="status-dropdown-trigger" (click)="toggleStatusDropdown()">
-              <span class="status-pill" 
-                    [style.background-color]="getSelectedStatusOption().color"
-                    [class.white-status]="getSelectedStatusOption().id === 'cover_request'"></span>
+              <span class="status-pill" [style.background-color]="getSelectedStatusOption().color"></span>
               <span class="status-name">{{ getSelectedStatusOption().name }}</span>
               <svg class="dropdown-arrow" [class.open]="isStatusDropdownOpen" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6 9 12 15 18 9"></polyline>
@@ -55,9 +53,7 @@
                           [class.selected]="formData.status === status.id"
                           (click)="selectStatus(status.id)">
                     <span class="status-option-name">{{ status.name }}</span>
-                    <span class="status-bar" 
-                          [style.background-color]="status.color"
-                          [class.white-status]="status.id === 'cover_request'"></span>
+                    <span class="status-bar" [style.background-color]="status.color"></span>
                   </button>
                 }
               </div>

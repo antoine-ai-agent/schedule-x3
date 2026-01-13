@@ -150,13 +150,13 @@ export class WorkOrderSectionComponent implements OnInit, OnChanges, OnDestroy {
   modalTitle = '';
 
   statusOptions = [
-    { id: 'cover_request', name: 'Cover request', description: 'Cover request event', color: '#FFFFFF' },
+    { id: 'cover_request', name: 'Cover request', description: 'Cover request event', color: '#E0E0E0' },
     { id: 'new', name: 'Draft', description: 'Newly Created Booking', color: '#E040FB' },
     { id: 'unconfirmed', name: 'Unconfirm', description: 'Pending confirmation', color: '#FFB300' },
     { id: 'confirmed_without_resource', name: 'Confirm no resource', description: 'Awaiting Review', color: '#00E676' },
     { id: 'confirmed', name: 'Confirm', description: 'Confirmed (will sync with Beluga)', color: '#00C853' },
     { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2979FF' },
-    { id: 'cancelled', name: 'Cancel', description: 'Booking Cancelled', color: '#BDBDBD' }
+    { id: 'cancelled', name: 'Cancel', description: 'Booking Cancelled', color: '#757575' }
   ];
 
   genreOptions = [
