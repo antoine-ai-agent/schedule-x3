@@ -570,6 +570,41 @@
   font-size: 10px;
 }
 
+// Commissioner and Staff Info Row (70/30 split)
+.event-info-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.event-commissioner-chip {
+  flex: 0 1 70%;
+  background-color: rgba(0, 68, 148, 0.1);
+  border: 1px solid rgba(0, 68, 148, 0.3);
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #004494;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.event-staff-counter {
+  flex: 0 0 auto;
+  background-color: rgba(102, 102, 102, 0.1);
+  border: 1px solid rgba(102, 102, 102, 0.3);
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #666;
+  white-space: nowrap;
+}
+
 .event-assignee {
   display: flex;
   align-items: center;
@@ -888,12 +923,10 @@
   border-bottom: 1px solid #f0f0f0;
 }
 
-.tooltip-client {
-  font-size: 12px;
+.tooltip-commissioner {
+  font-size: 13px;
   font-weight: 600;
   color: #004494;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
 
 .tooltip-title {

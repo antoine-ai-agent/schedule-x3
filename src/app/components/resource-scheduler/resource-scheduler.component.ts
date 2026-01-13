@@ -786,6 +786,10 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     const resource = this.resources.find(r => r.id === resourceId);
     return resource?.name || 'Unassigned';
   }
+  
+  getStaffNames(staffAssignments: Array<{ staffName: string }>): string {
+    return staffAssignments.map(s => s.staffName).join(', ');
+  }
 
   isDragOver(resourceId: string, dayIndex: number): boolean {
     return this.dragOverCell?.resourceId === resourceId && this.dragOverCell?.dayIndex === dayIndex;

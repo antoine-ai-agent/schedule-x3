@@ -289,35 +289,20 @@
                 >
                   <div class="event-title">{{ event.title }}</div>
                   <div class="event-time">{{ getEventTime(event) }}</div>
-                  @if (event.staffAssignments && event.staffAssignments.length > 0) {
-                    <div class="event-staff">
-                      @for (assignment of event.staffAssignments.slice(0, 2); track assignment.staffId) {
-                        <div class="staff-chip-small" [class.main]="assignment.isMain">
-                          @if (assignment.avatar && assignment.avatar.trim() !== '') {
-                            <img [src]="assignment.avatar" [alt]="assignment.staffName" class="staff-avatar-tiny"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <span class="avatar-initial" style="display:none;">{{ assignment.staffName.charAt(0) }}</span>
-                          } @else {
-                            <span class="avatar-initial">{{ assignment.staffName.charAt(0) }}</span>
-                          }
-                          <span class="staff-name-small">{{ assignment.staffName }}</span>
-                          @if (assignment.isMain) {
-                            <span class="main-indicator">★</span>
-                          }
-                        </div>
-                      }
-                      @if (event.staffAssignments.length > 2) {
-                        <span class="more-staff">+{{ event.staffAssignments.length - 2 }}</span>
-                      }
-                    </div>
-                  } @else if (event.assignee) {
-                    <div class="event-assignee">
-                      <span class="assignee-avatar">
-                        {{ event.assignee.charAt(0) }}
-                      </span>
-                      <span class="assignee-name">{{ event.assignee }}</span>
-                    </div>
-                  }
+                  
+                  <!-- Commissioner and Staff Info Row (70/30 split) -->
+                  <div class="event-info-row">
+                    @if (event.commissionerName) {
+                      <div class="event-commissioner-chip">
+                        {{ event.commissionerName }}
+                      </div>
+                    }
+                    @if (event.staffAssignments && event.staffAssignments.length > 0) {
+                      <div class="event-staff-counter">
+                        +{{ event.staffAssignments.length }}
+                      </div>
+                    }
+                  </div>
                 </div>
               }
             </div>
@@ -511,13 +496,9 @@
       (mouseleave)="hideTooltip()"
     >
       <div class="tooltip-header">
-        <span class="tooltip-client">CLIENT: {{ tooltipEvent.client || 'N/A' }}</span>
+        <span class="tooltip-commissioner">{{ tooltipEvent.commissionerName || 'N/A' }}</span>
       </div>
       <div class="tooltip-title">{{ tooltipEvent.title }}</div>
-      <div class="tooltip-status" [ngClass]="getStatusClass(tooltipEvent.status)">
-        <span class="status-dot"></span>
-        {{ tooltipEvent.status || 'Draft' }}
-      </div>
       
       <div class="tooltip-details">
         <div class="tooltip-row">
@@ -538,12 +519,27 @@
           </svg>
           <span>{{ getResourceName(tooltipEvent.resourceId) }}</span>
         </div>
-        @if (tooltipEvent.assignee) {
+        @if (tooltipEvent.staffAssignments && tooltipEvent.staffAssignments.length > 0) {
+          <div class="tooltip-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>Assigned: {{ getStaffNames(tooltipEvent.staffAssignments) }}</span>
+          </div>
+        } @else if (tooltipEvent.assignee) {
           <div class="tooltip-row">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
             </svg>
             <span>Assigned: {{ tooltipEvent.assignee }}</span>
+          </div>
+        }
+        @if (tooltipEvent.client) {
+          <div class="tooltip-row">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            </svg>
+            <span>{{ tooltipEvent.client }}</span>
           </div>
         }
       </div>
