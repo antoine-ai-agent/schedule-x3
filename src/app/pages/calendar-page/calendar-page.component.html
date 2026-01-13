@@ -219,42 +219,42 @@
                     List
                   </button>
                 </div>
-              </div>
-            }
-            
-            <!-- Minimal View Toggle -->
-            <div class="settings-row toggle-row" (click)="toggleMinimalView()">
-              <div class="settings-row-left">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
-                </svg>
-                <span>Minimal View</span>
-              </div>
-              <div class="settings-row-right">
-                <div class="toggle-switch" [class.active]="minimalView()">
-                  <div class="toggle-slider"></div>
+                
+                <div class="settings-divider"></div>
+                
+                <!-- Minimal View Toggle (inside Layout submenu) -->
+                <div class="settings-row toggle-row" (click)="toggleMinimalView()">
+                  <div class="settings-row-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
+                    </svg>
+                    <span>Minimal View</span>
+                  </div>
+                  <div class="settings-row-right">
+                    <div class="toggle-switch" [class.active]="minimalView()">
+                      <div class="toggle-slider"></div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Resource Visibility (inside Layout submenu) -->
+                <div class="settings-row" (click)="toggleRoomVisibility()">
+                  <div class="settings-row-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span>Resource Visibility</span>
+                  </div>
+                  <div class="settings-row-right">
+                    <span class="settings-value">{{ visibleRoomsCount() }} of {{ totalRoomsCount() }}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                    </svg>
+                  </div>
                 </div>
               </div>
-            </div>
-            
-            <div class="settings-divider"></div>
-            
-            <!-- Resource Visibility -->
-            <div class="settings-row" (click)="toggleRoomVisibility()">
-              <div class="settings-row-left">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-                <span>Resource Visibility</span>
-              </div>
-              <div class="settings-row-right">
-                <span class="settings-value">{{ visibleRoomsCount() }} of {{ totalRoomsCount() }}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-                </svg>
-              </div>
-            </div>
+            }
             
             <!-- Filter by Status -->
             <div class="settings-row" (click)="toggleStatusFilter()">
