@@ -8,7 +8,7 @@ export interface Resource {
 }
 
 // Status types matching Figma design
-export type EventStatus = 'new' | 'unconfirmed' | 'confirmed_without_resource' | 'confirmed' | 'completed' | 'cancelled';
+export type EventStatus = 'new' | 'unconfirmed' | 'confirmed_without_resource' | 'confirmed' | 'completed' | 'cancelled' | 'cover_request';
 
 // Status configuration with colors
 export const STATUS_CONFIG: Record<EventStatus, { label: string; description: string; color: string }> = {
@@ -17,7 +17,8 @@ export const STATUS_CONFIG: Record<EventStatus, { label: string; description: st
   'confirmed_without_resource': { label: 'Confirm no resource', description: 'Awaiting Review', color: '#00E676' }, // Light Green
   'confirmed': { label: 'Confirm', description: 'Confirmed (will sync with Beluga)', color: '#00C853' }, // Green
   'completed': { label: 'Completed', description: 'Booking completed', color: '#2979FF' }, // Blue
-  'cancelled': { label: 'Cancel', description: 'Booking Cancelled', color: '#BDBDBD' } // Grey
+  'cancelled': { label: 'Cancel', description: 'Booking Cancelled', color: '#BDBDBD' }, // Grey
+  'cover_request': { label: 'Cover request', description: 'Cover request event', color: '#FF6D00' } // Deep Orange
 };
 
 export interface SchedulerEvent {
