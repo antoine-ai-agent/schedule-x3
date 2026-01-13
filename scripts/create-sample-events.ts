@@ -280,15 +280,14 @@ function getRandomItems<T>(array: T[], count: number): T[] {
 }
 
 function getThisWeekDates(): Date[] {
-  const today = new Date();
-  const dayOfWeek = today.getDay();
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1));
-  
+  // Force dates to week of January 12-16, 2026 (Monday to Friday)
   const dates: Date[] = [];
+  const year = 2026;
+  const month = 0; // January (0-indexed)
+  const startDay = 12; // Monday January 12
+  
   for (let i = 0; i < 5; i++) { // Monday to Friday
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + i);
+    const date = new Date(year, month, startDay + i);
     dates.push(date);
   }
   return dates;
