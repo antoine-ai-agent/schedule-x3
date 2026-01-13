@@ -49,7 +49,12 @@
             </svg>
           </div>
           <div class="commissioner-info">
-            <div class="commissioner-name">{{ commissioner.name }}</div>
+            <div class="commissioner-name">
+              {{ commissioner.name }}
+              @if (commissioner.portfolio) {
+                <span class="commissioner-portfolio"> - {{ commissioner.portfolio.length > 50 ? (commissioner.portfolio.substring(0, 50) + '...') : commissioner.portfolio }}</span>
+              }
+            </div>
           </div>
         </div>
       }

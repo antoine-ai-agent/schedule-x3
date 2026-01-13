@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 export interface Commissioner {
   id: string;
   name: string;
+  portfolio?: string;
 }
 
 @Component({

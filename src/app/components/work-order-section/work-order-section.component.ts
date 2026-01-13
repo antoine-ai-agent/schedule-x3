@@ -427,7 +427,8 @@ export class WorkOrderSectionComponent implements OnInit, OnChanges, OnDestroy {
   getFormattedCommissioners(): Commissioner[] {
     return this.commissioners.map(commissioner => ({
       id: String(commissioner.id || ''),
-      name: commissioner.name || 'Commissioner'
+      name: commissioner.name || 'Commissioner',
+      portfolio: (commissioner as any).portfolio
     }));
   }
 

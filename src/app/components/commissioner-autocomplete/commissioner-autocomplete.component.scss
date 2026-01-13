@@ -108,6 +108,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  
+  .commissioner-portfolio {
+    font-weight: 400;
+    color: #666;
+    font-size: 13px;
+  }
 }
 
 .no-results-dropdown {
