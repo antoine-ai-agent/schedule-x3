@@ -354,9 +354,11 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   }
 
   getEventTime(event: SchedulerEvent): string {
-    const time = event.start.split(' ')[1];
-    const [hours, minutes] = time.split(':');
-    return `${hours}:${minutes}`;
+    const startTime = event.start.split(' ')[1];
+    const endTime = event.end.split(' ')[1];
+    const [startHours, startMinutes] = startTime.split(':');
+    const [endHours, endMinutes] = endTime.split(':');
+    return `${startHours}:${startMinutes} - ${endHours}:${endMinutes}`;
   }
 
   getEventStyle(event: SchedulerEvent): Record<string, string> {
