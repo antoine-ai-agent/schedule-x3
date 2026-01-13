@@ -974,6 +974,21 @@ export class CalendarPageComponent implements OnInit {
   getActiveFilters(): StatusFilter[] {
     return this.statusFilters().filter(f => f.enabled);
   }
+  
+  // Get active filter names as comma-separated string
+  getActiveFilterNames(): string {
+    return this.getActiveFilters().map(f => f.name).join(', ');
+  }
+  
+  // Get active person filter names as comma-separated string
+  getActivePersonFilterNames(): string {
+    return this.getActivePersonFilters().map(f => f.name).join(', ');
+  }
+  
+  // Get active commissioner filter names as comma-separated string
+  getActiveCommissionerFilterNames(): string {
+    return this.getActiveCommissionerFilters().map(f => f.name).join(', ');
+  }
 
   // Remove filter chip (disable the status filter)
   removeFilterChip(statusId: string): void {

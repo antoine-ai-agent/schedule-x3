@@ -612,14 +612,14 @@
         </div>
       }
       
-      <!-- Status Filter Chips -->
-      @for (filter of getActiveFilters(); track filter.id) {
+      <!-- Status Filter Chip (grouped) -->
+      @if (getActiveFilters().length > 0) {
         <div class="filter-chip">
           <span class="chip-text">
             <span class="chip-prefix">Status:</span>
-            <span class="chip-value">{{ filter.name }}</span>
+            <span class="chip-value">{{ getActiveFilterNames() }}</span>
           </span>
-          <button class="chip-remove" (click)="removeFilterChip(filter.id)" title="Remove filter">
+          <button class="chip-remove" (click)="clearAllFilters()" title="Clear all status filters">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
             </svg>
@@ -672,14 +672,14 @@
         </div>
       }
       
-      <!-- Person Filter Chips -->
-      @for (person of getActivePersonFilters(); track person.id) {
+      <!-- Person Filter Chip (grouped) -->
+      @if (getActivePersonFilters().length > 0) {
         <div class="filter-chip">
           <span class="chip-text">
             <span class="chip-prefix">Person:</span>
-            <span class="chip-value">{{ person.name }}</span>
+            <span class="chip-value">{{ getActivePersonFilterNames() }}</span>
           </span>
-          <button class="chip-remove" (click)="togglePersonFilterItem(person.id)" title="Remove filter">
+          <button class="chip-remove" (click)="hideAllPersons()" title="Clear all person filters">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
             </svg>
@@ -687,14 +687,14 @@
         </div>
       }
       
-      <!-- Commissioner Filter Chips -->
-      @for (commissioner of getActiveCommissionerFilters(); track commissioner.id) {
+      <!-- Commissioner Filter Chip (grouped) -->
+      @if (getActiveCommissionerFilters().length > 0) {
         <div class="filter-chip">
           <span class="chip-text">
             <span class="chip-prefix">Commissioner:</span>
-            <span class="chip-value">{{ commissioner.name }}</span>
+            <span class="chip-value">{{ getActiveCommissionerFilterNames() }}</span>
           </span>
-          <button class="chip-remove" (click)="toggleCommissionerFilterItem(commissioner.id)" title="Remove filter">
+          <button class="chip-remove" (click)="hideAllCommissioners()" title="Clear all commissioner filters">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
             </svg>
