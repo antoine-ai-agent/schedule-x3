@@ -1021,6 +1021,33 @@
   }
 }
 
+.tooltip-separator {
+  height: 1px;
+  background-color: #e0e0e0;
+  margin: 8px 0;
+}
+
+.tooltip-notes {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #555;
+  line-height: 1.5;
+  
+  svg {
+    color: #888;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  
+  span {
+    flex: 1;
+    word-wrap: break-word;
+  }
+}
+
 .tooltip-footer {
   display: flex;
   align-items: center;
