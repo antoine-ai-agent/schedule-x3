@@ -111,6 +111,9 @@ export class CalendarPageComponent implements OnInit {
   private videoResourceOrder = signal<string[]>([]);
   reorderMode = signal<boolean>(false);
   
+  // Minimal view mode (compact cards without resource, commissioner, time)
+  minimalView = signal<boolean>(false);
+  
   // List view sorting
   listSortField = signal<'date' | 'title' | 'status'>('date');
   listSortDirection = signal<'asc' | 'desc'>('desc'); // desc = newest first
@@ -1089,6 +1092,10 @@ export class CalendarPageComponent implements OnInit {
   resetGroupBy(): void {
     this.groupByField.set('none');
     this.closeAllDropdowns();
+  }
+
+  toggleMinimalView(): void {
+    this.minimalView.update(v => !v);
   }
 
   toggleReorderMode(): void {

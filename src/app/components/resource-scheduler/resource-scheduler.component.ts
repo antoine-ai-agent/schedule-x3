@@ -18,6 +18,7 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
   @Input() resourceType: ResourceType = 'photo';
   @Input() currentDate: Date = new Date();
   @Input() viewMode: ViewMode = 'week';
+  @Input() minimalView: boolean = false;
   
   @Output() eventDrop = new EventEmitter<{ event: SchedulerEvent; newResourceId: string; newStart: string; newEnd: string }>();
   @Output() eventClick = new EventEmitter<SchedulerEvent>();

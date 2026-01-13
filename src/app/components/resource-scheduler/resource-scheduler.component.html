@@ -288,21 +288,24 @@
                   (mouseleave)="hideTooltip()"
                 >
                   <div class="event-title">{{ event.title }}</div>
-                  <div class="event-time">{{ getEventTime(event) }}</div>
                   
-                  <!-- Commissioner and Staff Info Row (70/30 split) -->
-                  <div class="event-info-row">
-                    @if (event.commissionerName) {
-                      <div class="event-commissioner-chip">
-                        {{ event.commissionerName }}
-                      </div>
-                    }
-                    @if (event.staffAssignments && event.staffAssignments.length > 0) {
-                      <div class="event-staff-counter">
-                        +{{ event.staffAssignments.length }}
-                      </div>
-                    }
-                  </div>
+                  @if (!minimalView) {
+                    <div class="event-time">{{ getEventTime(event) }}</div>
+                    
+                    <!-- Commissioner and Staff Info Row (70/30 split) -->
+                    <div class="event-info-row">
+                      @if (event.commissionerName) {
+                        <div class="event-commissioner-chip">
+                          {{ event.commissionerName }}
+                        </div>
+                      }
+                      @if (event.staffAssignments && event.staffAssignments.length > 0) {
+                        <div class="event-staff-counter">
+                          +{{ event.staffAssignments.length }}
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
               }
             </div>
