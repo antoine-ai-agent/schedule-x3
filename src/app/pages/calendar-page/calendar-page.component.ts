@@ -112,7 +112,7 @@ export class CalendarPageComponent implements OnInit {
   reorderMode = signal<boolean>(false);
   
   // Minimal view mode (compact cards without resource, commissioner, time)
-  minimalView = signal<boolean>(false);
+  minimalView = signal<boolean>(true);
   
   // List view sorting
   listSortField = signal<'date' | 'title' | 'status'>('date');
