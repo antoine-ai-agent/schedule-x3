@@ -124,6 +124,7 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   isStatusDropdownOpen = false;
   
   statusOptions = [
+    { id: 'cover_request', name: 'Cover request', description: 'Cover request event', color: '#FFFFFF' },
     { id: 'new', name: 'Draft', description: 'Newly Created Booking', color: '#E040FB' },
     { id: 'unconfirmed', name: 'Unconfirm', description: 'Pending confirmation', color: '#FFB300' },
     { id: 'confirmed_without_resource', name: 'Confirm no resource', description: 'Awaiting Review', color: '#00E676' },

@@ -593,8 +593,14 @@
   min-width: 0;
 }
 
-.event-staff-counter {
+.event-indicators {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   flex: 0 0 auto;
+}
+
+.event-staff-counter {
   background-color: rgba(102, 102, 102, 0.1);
   border: 1px solid rgba(102, 102, 102, 0.3);
   border-radius: 3px;
@@ -603,6 +609,22 @@
   font-weight: 600;
   color: #666;
   white-space: nowrap;
+}
+
+.event-notes-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 152, 0, 0.1);
+  border: 1px solid rgba(255, 152, 0, 0.3);
+  border-radius: 3px;
+  padding: 3px 4px;
+  color: #FF9800;
+  cursor: help;
+  
+  svg {
+    display: block;
+  }
 }
 
 .event-assignee {
