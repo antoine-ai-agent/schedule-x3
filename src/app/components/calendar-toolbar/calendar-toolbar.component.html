@@ -141,6 +141,20 @@
 
         <div class="eui-dropdown-divider"></div>
 
+        <!-- Show Cancelled Toggle -->
+        <div class="menu-section">
+          <label class="eui-checkbox eui-dropdown-item">
+            <input 
+              type="checkbox" 
+              [checked]="filters.showCancelled"
+              (change)="onShowCancelledToggle($any($event.target).checked)"
+            />
+            <span>Show Cancelled</span>
+          </label>
+        </div>
+
+        <div class="eui-dropdown-divider"></div>
+
         <!-- Clear Filters -->
         <button class="eui-button eui-button--text clear-btn" (click)="onClearFilters()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">

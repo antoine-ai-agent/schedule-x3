@@ -7,18 +7,22 @@ export interface Resource {
   order: number;
 }
 
-// Status types matching Figma design
-export type EventStatus = 'cover_request' | 'new' | 'unconfirmed' | 'confirmed_without_resource' | 'confirmed' | 'completed' | 'cancelled';
+// Status types matching ScheduALL system
+export type EventStatus = 'new' | 'unconfirmed' | 'pending_approval' | 'first_hold' | 'second_hold' | 'third_hold' | 'fourth_hold' | 'confirmed' | 'reconciled' | 'completed' | 'cancelled';
 
-// Status configuration with colors
+// Status configuration with colors (revised based on Antoine's feedback)
 export const STATUS_CONFIG: Record<EventStatus, { label: string; description: string; color: string }> = {
-  'cover_request': { label: 'Cover request', description: 'Cover request event', color: '#E0E0E0' }, // Light Grey
-  'new': { label: 'Draft', description: 'Newly Created Booking', color: '#E040FB' }, // Pink/Magenta
-  'unconfirmed': { label: 'Unconfirm', description: 'Pending confirmation', color: '#FFB300' }, // Orange/Amber
-  'confirmed_without_resource': { label: 'Confirm no resource', description: 'Awaiting Review', color: '#00E676' }, // Light Green
-  'confirmed': { label: 'Confirm', description: 'Confirmed (will sync with Beluga)', color: '#00C853' }, // Green
-  'completed': { label: 'Completed', description: 'Booking completed', color: '#2979FF' }, // Blue
-  'cancelled': { label: 'Cancel', description: 'Booking Cancelled', color: '#757575' } // Dark Grey
+  'new': { label: 'NEW', description: 'Newly Created Booking', color: '#CE93D8' }, // Light Purple
+  'unconfirmed': { label: 'UNCONFIRMED', description: 'Pending confirmation', color: '#FFB300' }, // Amber
+  'pending_approval': { label: 'PENDING APPROVAL', description: 'Pending approval from planning team', color: '#FFEB3B' }, // Yellow
+  'first_hold': { label: 'FIRST HOLD', description: 'First level hold', color: '#BCAAA4' }, // Light Brown
+  'second_hold': { label: 'SECOND HOLD', description: 'Second level hold', color: '#8D6E63' }, // Brown
+  'third_hold': { label: 'THIRD HOLD', description: 'Third level hold', color: '#6D4C41' }, // Dark Brown
+  'fourth_hold': { label: 'FOURTH HOLD', description: 'Fourth level hold', color: '#4E342E' }, // Very Dark Brown
+  'confirmed': { label: 'CONFIRMED', description: 'Confirmed (will sync with Beluga)', color: '#00C853' }, // Green
+  'reconciled': { label: 'RECONCILED', description: 'Booking reconciled', color: '#4FC3F7' }, // Light Blue
+  'completed': { label: 'COMPLETED', description: 'Booking completed', color: '#2979FF' }, // Blue
+  'cancelled': { label: 'CANCELLED', description: 'Booking Cancelled', color: '#757575' } // Dark Grey
 };
 
 export interface SchedulerEvent {

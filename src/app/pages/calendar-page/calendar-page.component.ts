@@ -7,6 +7,9 @@ import { SupabaseService } from '../../services/supabase.service';
 import { NotificationService } from '../../services/notification.service';
 import { Resource, SchedulerEvent, ResourceType } from '../../models/resource.model';
 import { GroupByField } from '../../models/event.model';
+import jsPDF from 'jspdf';
+import { saveAs } from 'file-saver';
+import * as XLSX from 'xlsx';
 
 export type ViewMode = 'day' | 'week' | 'bi-weekly' | 'month' | 'recap';
 export type LayoutMode = 'calendar' | 'list';
@@ -106,6 +109,9 @@ export class CalendarPageComponent implements OnInit {
   showCommissionerFilter = signal<boolean>(false);
   commissionerFilters = signal<RoomVisibilityFilter[]>([]);
   
+  // Show cancelled events toggle
+  showCancelled = signal<boolean>(false);
+  
   // Custom resource order (stores resource IDs in desired order)
   private photoResourceOrder = signal<string[]>([]);
   private videoResourceOrder = signal<string[]>([]);
@@ -129,12 +135,17 @@ export class CalendarPageComponent implements OnInit {
   
   // Status filters (disabled by default = show all, enabled = filter active)
   statusFilters = signal<StatusFilter[]>([
-    { id: 'new', name: 'New', description: 'Newly Created Booking', color: '#E040FB', enabled: false },
-    { id: 'unconfirmed', name: 'Unconfirmed', description: 'Pending confirmation', color: '#FFB300', enabled: false },
-    { id: 'confirmed_without_resource', name: 'Confirmed without resource', description: 'Awaiting Review', color: '#00E676', enabled: false },
-    { id: 'confirmed', name: 'Confirmed', description: 'Confirmed (will sync with Beluga)', color: '#00C853', enabled: false },
-    { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2979FF', enabled: false },
-    { id: 'cancelled', name: 'Cancelled', description: 'Booking Cancelled', color: '#BDBDBD', enabled: false }
+    { id: 'new', name: 'NEW', description: 'Newly Created Booking', color: '#CE93D8', enabled: false },
+    { id: 'unconfirmed', name: 'UNCONFIRMED', description: 'Pending confirmation', color: '#FFB300', enabled: false },
+    { id: 'pending_approval', name: 'PENDING APPROVAL', description: 'Pending approval from planning team', color: '#FFEB3B', enabled: false },
+    { id: 'first_hold', name: 'FIRST HOLD', description: 'First level hold', color: '#BCAAA4', enabled: false },
+    { id: 'second_hold', name: 'SECOND HOLD', description: 'Second level hold', color: '#8D6E63', enabled: false },
+    { id: 'third_hold', name: 'THIRD HOLD', description: 'Third level hold', color: '#6D4C41', enabled: false },
+    { id: 'fourth_hold', name: 'FOURTH HOLD', description: 'Fourth level hold', color: '#4E342E', enabled: false },
+    { id: 'confirmed', name: 'CONFIRMED', description: 'Confirmed (will sync with Beluga)', color: '#00C853', enabled: false },
+    { id: 'reconciled', name: 'RECONCILED', description: 'Booking reconciled', color: '#4FC3F7', enabled: false },
+    { id: 'completed', name: 'COMPLETED', description: 'Booking completed', color: '#2979FF', enabled: false },
+    { id: 'cancelled', name: 'CANCELLED', description: 'Booking Cancelled', color: '#757575', enabled: false }
   ]);
   
   // Computed: active filter count
@@ -210,6 +221,9 @@ export class CalendarPageComponent implements OnInit {
         event.workOrderCode?.toLowerCase().includes(query) ||
         event.description?.toLowerCase().includes(query);
       
+      // Cancelled events filter (hide cancelled unless showCancelled is true)
+      const matchesCancelledFilter = this.showCancelled() || event.status !== 'cancelled';
+      
       // Room visibility filter
       let matchesRoomVisibility = true;
       if (visibilityFilters.length > 0) {
@@ -234,22 +248,13 @@ export class CalendarPageComponent implements OnInit {
       
       // If no status filter is active, show all events (opt-in behavior)
       if (enabledStatuses.length === 0) {
-        return matchesSearch && matchesRoomVisibility && matchesPerson && matchesCommissioner;
+        return matchesSearch && matchesCancelledFilter && matchesRoomVisibility && matchesPerson && matchesCommissioner;
       }
       
-      // Status filter (map event status to filter id)
-      const statusMap: { [key: string]: string } = {
-        'draft': 'new',
-        'pending': 'unconfirmed',
-        'confirmed_no_resource': 'confirmed_without_resource',
-        'confirmed': 'confirmed',
-        'completed': 'completed',
-        'cancelled': 'cancelled'
-      };
-      const mappedStatus = statusMap[event.status] || event.status;
-      const matchesStatus = enabledStatuses.includes(mappedStatus) || enabledStatuses.includes(event.status);
+      // Status filter (direct mapping since we now use the same status IDs)
+      const matchesStatus = enabledStatuses.includes(event.status);
       
-      return matchesSearch && matchesStatus && matchesRoomVisibility && matchesPerson && matchesCommissioner;
+      return matchesSearch && matchesCancelledFilter && matchesStatus && matchesRoomVisibility && matchesPerson && matchesCommissioner;
     });
   });
 
@@ -1007,7 +1012,7 @@ export class CalendarPageComponent implements OnInit {
     );
   }
   
-  // Check if any filter is active (search, date, status, group by, sort, room visibility, person, or commissioner)
+  // Check if any filter is active (search, date, status, group by, sort, room visibility, person, commissioner)
   hasActiveFilters(): boolean {
     return !!this.searchQuery() || 
            this.hasCustomDateRange() || 
@@ -1049,7 +1054,7 @@ export class CalendarPageComponent implements OnInit {
     this.updateDateRange();
   }
   
-  // Clear all chips (search, date, status filters, group by, sort, and room visibility)
+  // Clear all chips (search, date, status filters, group by, sort, room visibility, and cancelled)
   clearAllChips(): void {
     console.log('clearAllChips called');
     this.searchQuery.set('');
@@ -1062,8 +1067,13 @@ export class CalendarPageComponent implements OnInit {
     this.resetGroupBy();
     this.resetSort();
     this.showAllRooms();
-    this.hideAllPersons();
-    this.hideAllCommissioners();
+    this.personFilters.set([]);
+    this.commissionerFilters.set([]);
+    this.showCancelled.set(false);
+  }
+
+  onShowCancelledToggle(): void {
+    this.showCancelled.update(v => !v);
   }
 
   // Group By methods
@@ -1212,9 +1222,9 @@ export class CalendarPageComponent implements OnInit {
       
       // Check if any events need alert
       const hasAlert = events.some(event => 
-        event.status === 'confirmed_without_resource' || 
         (event.status as string) === 'unconfirmed' || 
-        (event.status as string) === 'new'
+        (event.status as string) === 'new' ||
+        (event.status as string) === 'pending_approval'
       );
       
       // Generate alert message based on events
@@ -1288,18 +1298,20 @@ export class CalendarPageComponent implements OnInit {
   }
 
   getStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      'new': 'New',
-      'draft': 'Draft',
-      'unconfirmed': 'Unconfirmed',
-      'pending': 'Pending',
-      'confirmed_without_resource': 'Confirmed (No Resource)',
-      'confirmed_no_resource': 'Confirmed (No Resource)',
-      'confirmed': 'Confirmed',
-      'completed': 'Completed',
-      'cancelled': 'Cancelled'
+    const statusLabels: { [key: string]: string } = {
+      'new': 'NEW',
+      'unconfirmed': 'UNCONFIRMED',
+      'pending_approval': 'PENDING APPROVAL',
+      'first_hold': 'FIRST HOLD',
+      'second_hold': 'SECOND HOLD',
+      'third_hold': 'THIRD HOLD',
+      'fourth_hold': 'FOURTH HOLD',
+      'confirmed': 'CONFIRMED',
+      'reconciled': 'RECONCILED',
+      'completed': 'COMPLETED',
+      'cancelled': 'CANCELLED'
     };
-    return labels[status] || status;
+    return statusLabels[status] || status;
   }
 
   // Format date for group header (e.g., "Sep 2025")
@@ -1567,6 +1579,135 @@ export class CalendarPageComponent implements OnInit {
     }
   }
   
+  // Export functions
+  exportToPDF(): void {
+    const doc = new jsPDF();
+    
+    // Add title
+    doc.setFontSize(16);
+    doc.text('Event List Report', 14, 20);
+    
+    // Add date
+    doc.setFontSize(10);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, 14, 30);
+    
+    // Add table headers
+    const headers = ['Resource', 'Title', 'Date', 'Time', 'Assignee', 'Status'];
+    const events = this.getSortedEvents();
+    const data = events.map(event => [
+      this.getResourceNameById(event.resourceId),
+      event.title,
+      this.formatListDate(event.start),
+      this.formatListTime(event.start, event.end),
+      event.assignee || 'N/A',
+      event.status
+    ]);
+    
+    // Create table
+    let yPosition = 40;
+    doc.setFontSize(10);
+    
+    // Headers
+    headers.forEach((header, index) => {
+      doc.text(header, 14 + index * 30, yPosition);
+    });
+    
+    yPosition += 10;
+    
+    // Data rows
+    data.forEach((row) => {
+      if (yPosition > 270) {
+        doc.addPage();
+        yPosition = 20;
+      }
+      
+      row.forEach((cell, index) => {
+        doc.text(String(cell), 14 + index * 30, yPosition);
+      });
+      
+      yPosition += 8;
+    });
+    
+    // Save PDF
+    doc.save('event-list.pdf');
+  }
+
+  exportToCSV(): void {
+    const events = this.getSortedEvents();
+    const data = events.map(event => ({
+      Resource: this.getResourceNameById(event.resourceId),
+      Title: event.title,
+      Date: this.formatListDate(event.start),
+      Time: this.formatListTime(event.start, event.end),
+      Assignee: event.assignee || 'N/A',
+      Status: event.status
+    }));
+    
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Events');
+    
+    const excelBuffer = XLSX.write(workbook, { bookType: 'csv', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'text/csv;charset=utf-8;' });
+    saveAs(blob, 'event-list.csv');
+  }
+
+  exportToDOC(): void {
+    const events = this.getSortedEvents();
+    let htmlContent = `
+      <html>
+        <head>
+          <title>Event List Report</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            h1 { color: #333; }
+            table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; font-weight: bold; }
+            .date { font-size: 12px; color: #666; margin-bottom: 20px; }
+          </style>
+        </head>
+        <body>
+          <h1>Event List Report</h1>
+          <div class="date">Generated: ${new Date().toLocaleDateString()}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Title</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Assignee</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+    `;
+    
+    events.forEach(event => {
+      htmlContent += `
+        <tr>
+          <td>${this.getResourceNameById(event.resourceId)}</td>
+          <td>${event.title}</td>
+          <td>${this.formatListDate(event.start)}</td>
+          <td>${this.formatListTime(event.start, event.end)}</td>
+          <td>${event.assignee || 'N/A'}</td>
+          <td>${event.status}</td>
+        </tr>
+      `;
+    });
+    
+    htmlContent += `
+            </tbody>
+          </table>
+        </body>
+      </html>
+    `;
+    
+    const blob = new Blob([htmlContent], { type: 'application/msword' });
+    saveAs(blob, 'event-list.doc');
+  }
+
   // Show notification
   private showNotification(message: string, type: 'success' | 'error' | 'info' = 'success', title?: string): void {
     // Show toast notification

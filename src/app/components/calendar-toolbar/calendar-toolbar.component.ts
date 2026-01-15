@@ -72,6 +72,10 @@ export class CalendarToolbarComponent {
     this.filtersChange.emit({ layoutMode: value });
   }
 
+  onShowCancelledToggle(checked: boolean): void {
+    this.filtersChange.emit({ showCancelled: checked });
+  }
+
   toggleOverflowMenu(): void {
     this.showOverflowMenu = !this.showOverflowMenu;
   }

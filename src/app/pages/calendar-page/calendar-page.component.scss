@@ -631,6 +631,7 @@
   flex: 1;
   overflow: hidden;
   background-color: #f5f5f5;
+  position: relative;
   
   // White background when in grouped view
   &.grouped-background {
@@ -646,9 +647,10 @@
   background: #fff;
   border: 1px solid #e0e0e0;
   border-radius: 4px;
-  margin: 16px;
-  overflow: hidden;
+  overflow: visible;
   box-sizing: border-box;
+  height: auto;
+  margin: 16px;
   
   // When group by is enabled, make it transparent
   &.grouped-view {
@@ -678,15 +680,55 @@
   padding: 12px 0;
 }
 
+// Export Section - In Content Area
+.export-section {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 20px 0;
+  padding: 16px 20px 0 16px;
+  
+  .export-buttons {
+    display: flex;
+    gap: 12px;
+    
+    .eui-button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #A0A0B1;
+      background: #EDEDF0;
+      color: black;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      font-weight: 500;
+      
+      &:hover {
+        background: #003366;
+        border-color: #003366;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 68, 148, 0.2);
+      }
+      
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+}
+
 .list-header {
   display: flex;
   padding: 12px 0;
   background: #fff;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 2px solid #e0e0e0;
   font-weight: 600;
-  font-size: 12px;
-  color: #666;
-  text-transform: uppercase;
+  font-size: 14px;
+  color: #333;
   letter-spacing: 0.5px;
   box-sizing: border-box;
   
@@ -694,32 +736,20 @@
     display: flex;
     align-items: left;
     flex-direction: row;
-    
-    &.sortable {
-      cursor: pointer;
-      user-select: none;
-      transition: background-color 0.2s;
-      
-      &:hover {
-        background-color: #e9ecef;
-      }
-    }
-    
-    &.col-actions {
-      justify-content: center;
-    }
   }
+}
+
+.list-col {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  overflow-y: auto;
   
   .sort-indicator {
     margin-left: 4px;
     font-size: 10px;
     flex: 1;
   }
-}
-
-.list-body {
-  max-height: calc(100vh - 300px);
-  overflow-y: auto;
 }
 
 .list-row {
@@ -865,6 +895,12 @@
     margin-top: 16px;
     font-size: 14px;
   }
+}
+
+.list-body {
+  max-height: calc(100vh - 350px);
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .calendar-container {
@@ -1549,7 +1585,6 @@
   }
 }
 
-// Responsive
 @media (max-width: 768px) {
   .page-header {
     flex-direction: row;
@@ -1597,6 +1632,35 @@
 
   .list-header {
     display: none; // Hide desktop headers on mobile
+  }
+  
+  .export-section {
+    justify-content: center;
+    margin: 0 0 16px 0;
+    padding: 12px 16px;
+    
+    .export-buttons {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      
+      .eui-button {
+        flex: 1;
+        min-width: 90px;
+        font-size: 12px;
+        padding: 8px 12px;
+        
+        svg {
+          width: 14px;
+          height: 14px;
+        }
+        
+        &:hover {
+          transform: none;
+          box-shadow: none;
+        }
+      }
+    }
   }
 
   .list-body {

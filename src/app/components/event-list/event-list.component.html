@@ -8,46 +8,58 @@
       <span>Try adjusting your filters</span>
     </div>
   } @else {
-    @for (group of groupEventsByDate(); track group.date) {
-      <div class="date-group">
-        <div class="date-header">
-          <span class="date-label">{{ group.date }}</span>
-          <span class="event-count">{{ group.events.length }} event{{ group.events.length > 1 ? 's' : '' }}</span>
-        </div>
-        
-        <div class="events-container">
-          @for (event of group.events; track event.id) {
-            <div class="event-card eui-card">
-              <div class="event-time">
-                <span class="time-start">{{ formatTime(event.start) }}</span>
-                <span class="time-separator">-</span>
-                <span class="time-end">{{ formatTime(event.end) }}</span>
-                <span class="duration">({{ formatDuration(event.start, event.end) }})</span>
-              </div>
-              
-              <div class="event-content">
-                <div class="event-header">
-                  <h3 class="event-title">{{ event.title }}</h3>
-                  <span class="eui-chip" [ngClass]="'eui-chip--' + event.status">
-                    {{ event.status }}
-                  </span>
-                </div>
-                
-                @if (event.description) {
-                  <p class="event-description">{{ event.description }}</p>
-                }
-                
-                @if (event.location) {
-                  <div class="event-location">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                    </svg>
-                    <span>{{ event.location }}</span>
-                  </div>
-                }
-              </div>
-              
-              <div class="event-actions">
+    <!-- Export Buttons - Top Right -->
+    <div class="export-section">
+      <div class="export-buttons">
+        <button class="eui-button eui-button--primary" (click)="exportToPDF()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10,19L12,15H9V10H15V15L13,19H10Z"/>
+          </svg>
+          Export PDF
+        </button>
+        <button class="eui-button eui-button--primary" (click)="exportToCSV()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10,19L12,15H9V10H15V15L13,19H10Z"/>
+          </svg>
+          Export CSV
+        </button>
+        <button class="eui-button eui-button--primary" (click)="exportToDOC()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M10,19L12,15H9V10H15V15L13,19H10Z"/>
+          </svg>
+          Export DOC
+        </button>
+      </div>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-view">
+      <table class="events-table">
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Assignee</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (event of events; track event.id) {
+            <tr>
+              <td>{{ event.location || 'N/A' }}</td>
+              <td>{{ event.title }}</td>
+              <td>{{ formatDate(event.start) }}</td>
+              <td>{{ formatTime(event.start) }} - {{ formatTime(event.end) }}</td>
+              <td>{{ event.assignee || 'N/A' }}</td>
+              <td>
+                <span class="eui-chip" [ngClass]="'eui-chip--' + event.status">
+                  {{ event.status }}
+                </span>
+              </td>
+              <td>
                 <button class="eui-icon-button" aria-label="Edit event">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
@@ -58,11 +70,71 @@
                     <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
                   </svg>
                 </button>
-              </div>
-            </div>
+              </td>
+            </tr>
           }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Original Card View (Hidden) -->
+    <div class="card-view" style="display: none;">
+      @for (group of groupEventsByDate(); track group.date) {
+        <div class="date-group">
+          <div class="date-header">
+            <span class="date-label">{{ group.date }}</span>
+            <span class="event-count">{{ group.events.length }} event{{ group.events.length > 1 ? 's' : '' }}</span>
+          </div>
+          
+          <div class="events-container">
+            @for (event of group.events; track event.id) {
+              <div class="event-card eui-card">
+                <div class="event-time">
+                  <span class="time-start">{{ formatTime(event.start) }}</span>
+                  <span class="time-separator">-</span>
+                  <span class="time-end">{{ formatTime(event.end) }}</span>
+                  <span class="duration">({{ formatDuration(event.start, event.end) }})</span>
+                </div>
+                
+                <div class="event-content">
+                  <div class="event-header">
+                    <h3 class="event-title">{{ event.title }}</h3>
+                    <span class="eui-chip" [ngClass]="'eui-chip--' + event.status">
+                      {{ event.status }}
+                    </span>
+                  </div>
+                  
+                  @if (event.description) {
+                    <p class="event-description">{{ event.description }}</p>
+                  }
+                  
+                  @if (event.location) {
+                    <div class="event-location">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                      </svg>
+                      <span>{{ event.location }}</span>
+                    </div>
+                  }
+                </div>
+                
+                <div class="event-actions">
+                  <button class="eui-icon-button" aria-label="Edit event">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                    </svg>
+                  </button>
+                  <button class="eui-icon-button" aria-label="Delete event">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
         </div>
-      </div>
-    }
+      }
+    </div>
   }
 </div>

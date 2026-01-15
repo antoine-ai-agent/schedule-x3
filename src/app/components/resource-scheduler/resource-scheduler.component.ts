@@ -823,8 +823,13 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     const statusOrder: EventStatus[] = [
       'new',
       'unconfirmed',
-      'confirmed_without_resource',
+      'pending_approval',
+      'first_hold',
+      'second_hold',
+      'third_hold',
+      'fourth_hold',
       'confirmed',
+      'reconciled',
       'completed',
       'cancelled'
     ];
@@ -850,8 +855,13 @@ export class ResourceSchedulerComponent implements OnInit, OnChanges {
     const statusOrder: EventStatus[] = [
       'new',
       'unconfirmed',
-      'confirmed_without_resource',
+      'pending_approval',
+      'first_hold',
+      'second_hold',
+      'third_hold',
+      'fourth_hold',
       'confirmed',
+      'reconciled',
       'completed',
       'cancelled'
     ];

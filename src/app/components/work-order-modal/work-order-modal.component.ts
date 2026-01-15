@@ -124,13 +124,17 @@ export class WorkOrderModalComponent implements OnInit, OnChanges {
   isStatusDropdownOpen = false;
   
   statusOptions = [
-    { id: 'cover_request', name: 'Cover request', description: 'Cover request event', color: '#E0E0E0' },
-    { id: 'new', name: 'Draft', description: 'Newly Created Booking', color: '#E040FB' },
-    { id: 'unconfirmed', name: 'Unconfirm', description: 'Pending confirmation', color: '#FFB300' },
-    { id: 'confirmed_without_resource', name: 'Confirm no resource', description: 'Awaiting Review', color: '#00E676' },
-    { id: 'confirmed', name: 'Confirm', description: 'Confirmed (will sync with Beluga)', color: '#00C853' },
-    { id: 'completed', name: 'Completed', description: 'Booking completed', color: '#2979FF' },
-    { id: 'cancelled', name: 'Cancel', description: 'Booking Cancelled', color: '#757575' }
+    { id: 'new', name: 'NEW', description: 'Newly Created Booking', color: '#CE93D8' },
+    { id: 'unconfirmed', name: 'UNCONFIRMED', description: 'Pending confirmation', color: '#FFB300' },
+    { id: 'pending_approval', name: 'PENDING APPROVAL', description: 'Pending approval from planning team', color: '#FFEB3B' },
+    { id: 'first_hold', name: 'FIRST HOLD', description: 'First level hold', color: '#BCAAA4' },
+    { id: 'second_hold', name: 'SECOND HOLD', description: 'Second level hold', color: '#8D6E63' },
+    { id: 'third_hold', name: 'THIRD HOLD', description: 'Third level hold', color: '#6D4C41' },
+    { id: 'fourth_hold', name: 'FOURTH HOLD', description: 'Fourth level hold', color: '#4E342E' },
+    { id: 'confirmed', name: 'CONFIRMED', description: 'Confirmed (will sync with Beluga)', color: '#00C853' },
+    { id: 'reconciled', name: 'RECONCILED', description: 'Booking reconciled', color: '#4FC3F7' },
+    { id: 'completed', name: 'COMPLETED', description: 'Booking completed', color: '#2979FF' },
+    { id: 'cancelled', name: 'CANCELLED', description: 'Booking Cancelled', color: '#757575' }
   ];
 
   genreOptions = [

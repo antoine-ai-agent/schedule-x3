@@ -27,4 +27,5 @@ export interface CalendarFilters {
   selectedStatuses: EventStatus[];
   sortOrder: SortOrder;
   layoutMode: LayoutMode;
+  showCancelled: boolean;
 }
